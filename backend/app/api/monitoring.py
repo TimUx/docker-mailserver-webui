@@ -43,7 +43,9 @@ def dashboard(db: Session = Depends(get_db), _=Depends(get_current_user)):
     except Exception as exc:
         mailserver = {"container": "mail-server", "status": "unknown", "message": str(exc)}
     running = sum(1 for v in integrations.values() if v.get("status") == "running")
-    degraded = [k for k, v in integrations.items() if v.get("status") != "running"]
+    # Deliberately disabled services are neither degraded nor part of the total
+    active = {k: v for k, v in integrations.items() if v.get("status") != "disabled"}
+    degraded = [k for k, v in active.items() if v.get("status") != "running"]
     try:
         mailq_data = stack.get_mailq()
         mail_queue_count = mailq_data.get("count", 0)
@@ -57,7 +59,7 @@ def dashboard(db: Session = Depends(get_db), _=Depends(get_current_user)):
         "last_sync_status": last_sync.last_status if last_sync else "never",
         "system_health": "degraded" if degraded else "ok",
         "security_services_running": running,
-        "security_services_total": len(integrations),
+        "security_services_total": len(active),
         "security_services_degraded": degraded,
         "security_services": integrations,
         "mailserver": mailserver,

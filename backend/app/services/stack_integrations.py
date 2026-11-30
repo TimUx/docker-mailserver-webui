@@ -1,78 +1,175 @@
 import json
 import re
-import subprocess
 import urllib.error
 import urllib.request
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 
 from app.core.config import get_settings
+from app.services import dms, docker_cli
+from app.services.docker_cli import (
+    CommandResult,
+    ContainerInfo,
+    InspectResult,
+    docker_exec,
+    inspect_container,
+)
 
 settings = get_settings()
 
-_DOCKER_NO_LABEL = "<no value>"
+# supervisord program names inside the DMS container
+_SUPERVISOR_PROGRAMS = {"rspamd": "rspamd", "redis": "rspamd-valkey", "clamav": "clamav"}
+_CLAMD_SOCKET = "/var/run/clamav/clamd.ctl"
+_CLAMD_CONNECT_TIMEOUT = 3
+_CLAMD_TIMEOUT = 8
+
+
+@dataclass(frozen=True)
+class _ServiceContext:
+    """Where a service runs. ``dms`` is only set if it runs inside the DMS container."""
+
+    container: str
+    inspected: InspectResult
+    dms_inspected: InspectResult
+    internal: bool
+    dms: ContainerInfo | None
+
+    @property
+    def state(self) -> dict:
+        return _container_state(self.container, self.inspected)
+
+    @property
+    def major(self) -> int | None:
+        version = dms.version_of(self.dms)
+        return version.major if version else None
+
+
+def _container_state(container: str, inspected: InspectResult) -> dict:
+    status = inspected.info.status if inspected.info else ""
+    return {
+        "container": container,
+        "status": "running" if status == "running" else "down",
+        "message": status or inspected.message,
+    }
+
+
+def _service_context(container: str) -> _ServiceContext:
+    inspected = inspect_container(container)
+    dms_inspected = inspect_container(settings.dms_container_name)
+    dms_info = dms_inspected.info
+    internal = dms.is_internal(container, inspected.info, dms_info)
+    return _ServiceContext(
+        container,
+        inspected,
+        dms_inspected,
+        internal,
+        (dms_info or inspected.info) if internal else None,
+    )
 
 
 class StackIntegrationService:
     @staticmethod
     def _run(cmd: list[str], timeout: int = 15) -> tuple[bool, str]:
-        try:
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-            if result.returncode == 0:
-                return True, (result.stdout or "ok").strip()
-            return False, (result.stderr or result.stdout or "failed").strip()
-        except Exception as exc:
-            return False, str(exc)
+        result = docker_cli.run(cmd, timeout=timeout)
+        return result.ok, result.output or "ok"
 
-    def _docker_running(self, container_name: str) -> dict:
-        ok, out = self._run(["docker", "inspect", "--format", "{{.State.Status}}", container_name])
-        return {
-            "container": container_name,
-            "status": "running" if ok and out == "running" else "down",
-            "message": out,
-        }
+    @staticmethod
+    def _failed(ctx: _ServiceContext, message: str, enabled: Callable[[ContainerInfo], bool]) -> dict:
+        """Result for a service that does not answer: "disabled" if DMS is configured without it."""
+        if ctx.internal and ctx.dms is not None and not enabled(ctx.dms):
+            return {**ctx.state, "status": "disabled", "message": "disabled in the docker-mailserver configuration"}
+        lines = message.strip().splitlines()
+        return {**ctx.state, "status": "degraded", "message": lines[0] if lines else "no answer"}
+
+    # ── Redis / Valkey ───────────────────────────────────────────────────────
 
     def _redis_info(self) -> dict:
-        state = self._docker_running(settings.redis_container_name)
-        if state["status"] != "running":
-            return state
-        ok, out = self._run(["docker", "exec", settings.redis_container_name, "redis-cli", "INFO", "server"])
-        version = None
-        if ok and out:
-            m = re.search(r"redis_version:(\S+)", out)
-            if m:
-                version = m.group(1)
-        result = {
-            **state,
-            "status": "running" if ok else "degraded",
-            "message": out.splitlines()[0] if out else "redis-cli info executed",
-        }
-        if version:
-            result["version"] = version
-        return result
+        ctx = _service_context(settings.redis_container_name)
+        if ctx.state["status"] != "running":
+            return ctx.state
+        # Only DMS < 17 and dedicated Redis containers ship redis-cli. With an
+        # unknown DMS version the fallback below finds whichever CLI exists.
+        clis = ["redis-cli", "valkey-cli"]
+        if ctx.internal and (ctx.major is None or ctx.major >= 17):
+            clis.reverse()
+        for cli in clis:
+            result = docker_exec(ctx.container, [cli, "INFO", "server"])
+            if not result.program_missing:
+                break
+        info = dict(re.findall(r"^(\w+):(\S+)", result.stdout, re.MULTILINE)) if result.ok else {}
+        version = info.get("valkey_version") or info.get("redis_version")
+        if not version:
+            # redis-cli exits with 0 for protocol errors such as NOAUTH
+            return self._failed(ctx, result.output, dms.valkey_enabled)
+        is_valkey = "valkey_version" in info or info.get("server_name") == "valkey"
+        product = "Valkey" if is_valkey else "Redis"
+        return {**ctx.state, "message": f"{product} {version}", "version": version, "product": product}
+
+    # ── ClamAV ───────────────────────────────────────────────────────────────
+
+    @staticmethod
+    def _clamd_command(container: str, command: str) -> CommandResult:
+        result = docker_exec(
+            container,
+            ["nc", "-U", "-w", str(_CLAMD_CONNECT_TIMEOUT), _CLAMD_SOCKET],
+            timeout=_CLAMD_TIMEOUT,
+            stdin=f"z{command}\0",
+        )
+        return replace(result, stdout=result.stdout.replace("\0", "").strip())
+
+    def _clamd_via_socket(self, container: str) -> tuple[bool, bool, str]:
+        """Return (program missing, clamd answered, message)."""
+        ping = self._clamd_command(container, "PING")
+        if ping.program_missing:
+            return True, False, ping.output
+        if ping.stdout != "PONG":
+            return False, False, ping.output or "clamd did not answer PING"
+        version = self._clamd_command(container, "VERSION")
+        return False, True, version.stdout if version.ok and version.stdout else "clamd: PONG"
+
+    @staticmethod
+    def _clamd_via_clamdscan(container: str) -> tuple[bool, bool, str]:
+        # `clamdscan --version` succeeds without a daemon, so ping clamd first.
+        ping = docker_exec(container, ["clamdscan", "--ping", "1"])
+        if ping.program_missing:
+            return True, False, ping.output
+        if not ping.ok or "PONG" not in ping.stdout:
+            return False, False, ping.output or "clamd did not answer PING"
+        version = docker_exec(container, ["clamdscan", "--version"])
+        return False, True, version.output if version.ok and version.output else "clamd: PONG"
 
     def _clamav_info(self) -> dict:
-        state = self._docker_running(settings.clamav_container_name)
-        if state["status"] != "running":
-            return state
-        # DMS containers ship only clamscan, not clamdscan — fall back if needed.
-        ok, out = self._run(["docker", "exec", settings.clamav_container_name, "clamdscan", "--version"])
+        ctx = _service_context(settings.clamav_container_name)
+        if ctx.state["status"] != "running":
+            return ctx.state
+        if ctx.internal:
+            probes = [self._clamd_via_socket, self._clamd_via_clamdscan]
+            if ctx.major is not None and ctx.major < 17:
+                probes.reverse()
+            for probe in probes:
+                missing, ok, message = probe(ctx.container)
+                if not missing:
+                    break
+        else:
+            # Dedicated container: unchanged, clamscan only if clamdscan is not installed.
+            for program in ("clamdscan", "clamscan"):
+                result = docker_exec(ctx.container, [program, "--version"])
+                if not result.program_missing:
+                    break
+            ok, message = result.ok, result.output
         if not ok:
-            ok, out = self._run(["docker", "exec", settings.clamav_container_name, "clamscan", "--version"])
-        version = None
-        if ok and out:
-            m = re.search(r"ClamAV\s+([\d.]+)", out, re.IGNORECASE)
-            if m:
-                version = m.group(1)
-        result = {
-            **state,
-            "status": "running" if ok else "degraded",
-            "message": out.splitlines()[0] if out else "clamav version fetched",
-        }
-        if version:
-            result["version"] = version
-        return result
+            return self._failed(ctx, message, dms.clamav_enabled)
+        status = {**ctx.state, "message": message.splitlines()[0] if message else "clamav version fetched"}
+        match = re.search(r"ClamAV\s+([\d.]+)", message, re.IGNORECASE)
+        if match:
+            status["version"] = match.group(1)
+        return status
+
+    # ── Rspamd / mailserver ──────────────────────────────────────────────────
 
     def _rspamd_info(self) -> dict:
-        state = self._docker_running(settings.rspamd_container_name)
+        container = settings.rspamd_container_name
+        state = _container_state(container, inspect_container(container))
         if state["status"] != "running":
             return state
         request = urllib.request.Request(settings.rspamd_controller_url)
@@ -100,26 +197,12 @@ class StackIntegrationService:
             }
 
     def _mailserver_info(self) -> dict:
-        state = self._docker_running(settings.dms_container_name)
-        if state["status"] != "running":
-            return state
-        ok, image = self._run(["docker", "inspect", "--format", "{{.Config.Image}}", settings.dms_container_name])
-        if ok and image:
-            # Extract tag from image reference (e.g. "ghcr.io/docker-mailserver/docker-mailserver:14.0")
-            tag = image.rsplit(":", 1)[-1] if ":" in image else image
-            # If tag is "latest", try to resolve the real version from the OCI image label
-            if tag == "latest":
-                ok_label, label_ver = self._run([
-                    "docker", "inspect", "--format",
-                    '{{index .Config.Labels "org.opencontainers.image.version"}}',
-                    settings.dms_container_name,
-                ])
-                if ok_label and label_ver and label_ver != _DOCKER_NO_LABEL:
-                    state["version"] = label_ver
-                else:
-                    state["version"] = tag
-            else:
-                state["version"] = tag
+        container = settings.dms_container_name
+        inspected = inspect_container(container)
+        state = _container_state(container, inspected)
+        if state["status"] == "running":
+            version = dms.version_of(inspected.info)
+            state["version"] = version.raw if version else "unknown"
         return state
 
     def get_status(self) -> dict:
@@ -141,8 +224,45 @@ class StackIntegrationService:
         }
         if service not in mapping:
             return {"ok": False, "message": "Unknown service"}
-        ok, out = self._run(["docker", "restart", mapping[service]], timeout=60)
+        container = mapping[service]
+        if service in _SUPERVISOR_PROGRAMS:
+            ctx = _service_context(container)
+            if ctx.internal:
+                return self._restart_program(service)
+            # Without both IDs we cannot rule out that this is the DMS container
+            # under another name, unless the DMS container does not exist at all.
+            if ctx.inspected.info is None:
+                message = f"Cannot inspect container {container}: {ctx.inspected.message}"
+                return {"ok": False, "message": message, "service": service}
+            if ctx.dms_inspected.info is None and not ctx.dms_inspected.not_found:
+                message = f"Cannot inspect container {settings.dms_container_name}: {ctx.dms_inspected.message}"
+                return {"ok": False, "message": message, "service": service}
+        ok, out = self._run(["docker", "restart", container], timeout=60)
         return {"ok": ok, "message": out, "service": service}
+
+    @staticmethod
+    def _restart_program(service: str) -> dict:
+        """Restart one supervisord program inside DMS. Never restarts the container itself."""
+        program = _SUPERVISOR_PROGRAMS[service]
+        container = settings.dms_container_name
+
+        def failed(message: str) -> dict:
+            return {"ok": False, "message": message, "service": service}
+
+        status = docker_exec(container, ["supervisorctl", "status", program])
+        if status.returncode == 4 or "no such process" in status.stdout.lower():
+            return failed(f"Unknown supervisor program in {container}: {program}")
+        if status.returncode not in (0, 3):  # 3 = known program that is not running
+            return failed(status.output)
+        result = docker_exec(container, ["supervisorctl", "restart", program], timeout=90)
+        errors = [
+            line for line in result.stdout.splitlines()
+            # restarting a stopped program reports "ERROR (not running)" for its stop half
+            if "ERROR" in line and "(not running)" not in line
+        ]
+        if errors:
+            return failed("; ".join(errors))
+        return {"ok": result.ok, "message": result.output or "ok", "service": service}
 
     def get_supervisorctl_status(self) -> dict:
         """Return parsed output of ``supervisorctl status`` from the mail-server container."""

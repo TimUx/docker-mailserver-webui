@@ -23,6 +23,8 @@ export type Translations = {
     new_password_ph: string;
     note_ph: string;
     no_data: string;
+    disabled: string;
+    restart_failed: string;
   };
   nav: {
     dashboard: string;

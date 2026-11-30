@@ -16,6 +16,7 @@ services:
       CLAMAV_CONTAINER_NAME: ${CLAMAV_CONTAINER_NAME:-mail-clamav}
       RSPAMD_CONTROLLER_URL: ${RSPAMD_CONTROLLER_URL:-http://mail-rspamd:11334/stat}
       RSPAMD_CONTROLLER_PASSWORD: ${RSPAMD_CONTROLLER_PASSWORD:-}
+      RSPAMD_DKIM_PATH: ${RSPAMD_DKIM_PATH:-/var/lib/rspamd/dkim}
       RSPAMD_WEB_HOST: ${RSPAMD_WEB_HOST:-mail-rspamd:11334}
       STACK_BASE_PATH: ${STACK_BASE_PATH:-/srv/apps/mailserver}
       MAILSERVER_ENV_PATH: ${MAILSERVER_ENV_PATH:-/config/mailserver.env}

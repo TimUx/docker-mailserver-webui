@@ -1,24 +1,69 @@
-"""Service for generating DKIM keys via the rspamd container."""
+"""Service for generating DKIM keys via the container running rspamd."""
+import logging
 import re
+import shlex
 import subprocess
+from dataclasses import dataclass
 
 from app.core.config import get_settings
+from app.services import dms
+from app.services.docker_cli import docker_exec, inspect_container
 
+logger = logging.getLogger(__name__)
 settings = get_settings()
 
 # Matches quoted TXT record segments in rspamadm dkim_keygen output
 _QUOTED_RE = re.compile(r'"([^"]*)"')
+
+_LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+_DOMAIN_RE = re.compile(rf"{_LABEL}(?:\.{_LABEL})+")
+_SELECTOR_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9])?")
+
+_OWNER = "_rspamd:_rspamd"
+_MODE = "0640"
 
 
 class DkimError(Exception):
     pass
 
 
-class DkimService:
-    @staticmethod
-    def _key_path(domain: str, selector: str) -> str:
-        return f"{settings.rspamd_dkim_path}/{domain}.{selector}.key"
+def validate_names(domain: str, selector: str) -> tuple[str, str]:
+    """Return the normalised (domain, selector) or raise DkimError.
 
+    Both become part of a file path, so only plain host names are accepted.
+    """
+    domain = domain.lower()
+    if len(domain) > 253 or not _DOMAIN_RE.fullmatch(domain):
+        raise DkimError("Invalid domain name")
+    if not _SELECTOR_RE.fullmatch(selector):
+        raise DkimError("Invalid DKIM selector: only letters, digits, '-' and '_' are allowed")
+    return domain, selector
+
+
+@dataclass(frozen=True)
+class _Layout:
+    container: str
+    directory: str
+    key_path: str
+    internal_v17: bool
+
+
+def _layout(domain: str, selector: str) -> _Layout:
+    container = settings.rspamd_container_name
+    service_info = inspect_container(container).info
+    dms_info = inspect_container(settings.dms_container_name).info
+    if dms.is_internal(container, service_info, dms_info):
+        version = dms.version_of(dms_info or service_info)
+        if version is not None and version.major >= 17:
+            directory = f"{settings.dms_config_mount_path.rstrip('/')}/rspamd/dkim"
+            return _Layout(
+                settings.dms_container_name, directory, f"{directory}/{domain}-{selector}.private", True
+            )
+    directory = settings.rspamd_dkim_path
+    return _Layout(container, directory, f"{directory}/{domain}.{selector}.key", False)
+
+
+class DkimService:
     @staticmethod
     def _parse_dns_record(output: str) -> str:
         """Concatenate all quoted string segments from dkim_keygen output into
@@ -28,30 +73,92 @@ class DkimService:
             raise DkimError("Could not parse DNS record from rspamadm output")
         return "".join(parts)
 
-    def generate(self, domain: str, selector: str = "dkim", bits: int = 2048) -> str:
-        """Generate a DKIM key pair in the rspamd container and return the
-        DNS TXT record value.  The private key is written to
-        ``{rspamd_dkim_path}/{domain}.{selector}.key`` inside the container.
+    @staticmethod
+    def _exec(layout: _Layout, args: list[str]) -> str:
+        result = docker_exec(layout.container, args, timeout=30)
+        if not result.ok:
+            raise DkimError(f"{args[0]} failed: {result.output}")
+        return result.stdout.strip() or result.stderr.strip()
+
+    @staticmethod
+    def _ensure_absent(layout: _Layout) -> None:
+        """Raise if the key file exists or if that cannot be determined.
+
+        Uses ``docker cp`` because rspamd images do not necessarily contain
+        ``test`` or a shell. The file content is discarded, never read.
         """
-        key_path = self._key_path(domain, selector)
-        cmd = [
-            "docker", "exec", settings.rspamd_container_name,
-            "rspamadm", "dkim_keygen",
-            "-d", domain,
-            "-s", selector,
-            "-k", key_path,
-            "-b", str(bits),
-        ]
         try:
             result = subprocess.run(
-                cmd, check=True, capture_output=True, text=True, timeout=30
+                ["docker", "cp", f"{layout.container}:{layout.key_path}", "-"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                text=True, errors="replace", timeout=30,
             )
-        except subprocess.CalledProcessError as exc:
-            raise DkimError(exc.stderr.strip() or exc.stdout.strip()) from exc
         except subprocess.TimeoutExpired as exc:
-            raise DkimError(f"Command timed out: {' '.join(cmd)}") from exc
+            raise DkimError("Timed out while checking for an existing DKIM key") from exc
         except OSError as exc:
             raise DkimError(f"Failed to run docker: {exc}") from exc
+        if result.returncode == 0:
+            raise DkimError(
+                f"A DKIM key already exists at {layout.key_path} and will not be overwritten. "
+                "Use a different selector."
+            )
+        error = result.stderr.strip()
+        # Wording differs between docker versions; a bare "No such container" must not match.
+        if not re.search(r"could not find the file|no such file|no such container:path", error, re.IGNORECASE):
+            raise DkimError(f"Could not check for an existing DKIM key: {error or 'docker cp failed'}")
 
-        output = result.stdout.strip() or result.stderr.strip()
+    @staticmethod
+    def _keygen_args(domain: str, selector: str, key_path: str, bits: int) -> list[str]:
+        return ["rspamadm", "dkim_keygen", "-d", domain, "-s", selector, "-k", key_path, "-b", str(int(bits))]
+
+    def generate(self, domain: str, selector: str = "dkim", bits: int = 2048) -> str:
+        """Generate a DKIM key pair and return the DNS TXT record value.
+
+        The private key is written inside the rspamd container to
+        ``{rspamd_dkim_path}/{domain}.{selector}.key``, or, if rspamd runs inside
+        DMS >= 17, to ``/tmp/docker-mailserver/rspamd/dkim/{domain}-{selector}.private``.
+        An existing key is never overwritten.
+        """
+        domain, selector = validate_names(domain, selector)
+        layout = _layout(domain, selector)
+        self._ensure_absent(layout)
+        if layout.internal_v17:
+            return self._generate_internal(layout, domain, selector, bits)
+        output = self._exec(layout, self._keygen_args(domain, selector, layout.key_path, bits))
         return self._parse_dns_record(output)
+
+    def _generate_internal(self, layout: _Layout, domain: str, selector: str, bits: int) -> str:
+        self._exec(layout, ["mkdir", "-p", layout.directory])
+        # Create the key in a private (0700) directory and publish it with `ln`,
+        # which fails atomically if the target has appeared in the meantime.
+        prefix = f"{layout.directory}/.webui-dkim."
+        tmp_dir = self._exec(layout, ["mktemp", "-d", f"{prefix}XXXXXXXX"])
+        if not re.fullmatch(re.escape(prefix) + r"[A-Za-z0-9]{8}", tmp_dir):
+            raise DkimError("Unexpected mktemp output")
+        tmp_key = f"{tmp_dir}/key"
+        try:
+            output = self._exec(layout, self._keygen_args(domain, selector, tmp_key, bits))
+            record = self._parse_dns_record(output)
+            self._exec(layout, ["chown", _OWNER, tmp_key])
+            self._exec(layout, ["chmod", _MODE, tmp_key])
+            self._exec(layout, ["ln", "-T", tmp_key, layout.key_path])
+        finally:
+            cleanup = docker_exec(layout.container, ["rm", "-rf", "--", tmp_dir], timeout=30)
+            if not cleanup.ok:
+                logger.warning("Could not remove temporary directory %s in %s", tmp_dir, layout.container)
+        return record
+
+    def keygen_command(self, domain: str, selector: str, bits: int = 2048) -> str:
+        """Shell command a user can run by hand, matching the current layout."""
+        domain, selector = validate_names(domain, selector)
+        layout = _layout(domain, selector)
+        commands = [self._keygen_args(domain, selector, layout.key_path, bits)]
+        if layout.internal_v17:
+            commands = [
+                ["test", "!", "-e", layout.key_path],
+                ["mkdir", "-p", layout.directory],
+                *commands,
+                ["chown", _OWNER, layout.key_path],
+                ["chmod", _MODE, layout.key_path],
+            ]
+        return " && ".join(shlex.join(["docker", "exec", layout.container, *args]) for args in commands)

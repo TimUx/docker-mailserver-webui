@@ -25,6 +25,8 @@ export const en: Translations = {
     new_password_ph: 'New password (min. 8 chars)',
     note_ph: 'Note / comment',
     no_data: 'No data available',
+    disabled: 'disabled',
+    restart_failed: 'Restart failed',
   },
   nav: {
     dashboard: 'Dashboard',
