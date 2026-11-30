@@ -1,0 +1,22 @@
+# Changelog
+
+## Unreleased
+
+### Added
+- Support for docker-mailserver v17 with Rspamd, Valkey and ClamAV inside the mailserver container. Layout and DMS version are detected automatically; images referenced by digest show the right version.
+- Valkey is recognised and labelled as such (`product` field in the API).
+- Status `disabled` for services switched off in docker-mailserver.
+- `HEALTHCHECK` in the image, which checks `/health` through nginx.
+- Warning at startup when a container name stored in the database does not exist.
+- Image smoke test (`docker/smoke-test.sh`).
+
+### Changed
+- If a service runs inside docker-mailserver, restarting it uses `supervisorctl` and never restarts the whole mailserver.
+- If a service runs inside docker-mailserver, ClamAV counts as running only if clamd answers `PING`.
+- A CLI that runs but reports an error, including `NOAUTH`, is shown as `degraded`; other CLIs are tried only if the program is missing.
+- With DMS v17, DKIM keys are written to `/tmp/docker-mailserver/rspamd/dkim/<domain>-<selector>.private`.
+- Existing DKIM keys are never overwritten. To rotate a key, use a new selector. Domain and selector are strictly validated (a selector may not contain dots).
+- The publish workflow sets the `latest` tag only on the default branch.
+
+### Security
+- Values of settings that cannot be applied are no longer logged.

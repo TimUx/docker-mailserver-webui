@@ -3,22 +3,17 @@ import { api, csrfHeaders } from '../api/client';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
+import { serviceLabel, statusColor } from '../services';
 
 type ServiceStatus = Record<
   string,
-  { status: string; message: string; container: string; dashboard_url?: string }
+  { status: string; message: string; container: string; dashboard_url?: string; product?: string }
 >;
 
 const serviceIcons: Record<string, string> = {
   rspamd: '🛡️',
   redis: '⚡',
   clamav: '🦠',
-};
-
-const serviceLabels: Record<string, string> = {
-  rspamd: 'Rspamd – Spam Filter',
-  redis: 'Redis – Cache',
-  clamav: 'ClamAV – Virus Scanner',
 };
 
 export function StackServicesPage() {
@@ -34,7 +29,11 @@ export function StackServicesPage() {
   useRefreshListener(load);
 
   const restart = async (name: string) => {
-    await api.post(`/integrations/${name}/restart`, {}, { headers: csrfHeaders(csrf) });
+    try {
+      await api.post(`/integrations/${name}/restart`, {}, { headers: csrfHeaders(csrf) });
+    } catch (e: any) {
+      window.alert(`${t.common.restart_failed}: ${e?.response?.data?.detail ?? name}`);
+    }
     load();
   };
 
@@ -46,26 +45,25 @@ export function StackServicesPage() {
         {Object.entries(services).map(([name, value]) => (
           <div key={name} className="stat-card" style={{ textAlign: 'left' }}>
             <div style={{ fontSize: '1.4rem', marginBottom: '.4rem' }}>
-              {serviceIcons[name] ?? '🔧'} {serviceLabels[name] ?? name}
+              {serviceIcons[name] ?? '🔧'} {serviceLabel(name, value.product)}
             </div>
             <div style={{ marginBottom: '.25rem' }}>
               {t.common.status}:{' '}
               <strong
                 style={{
-                  color:
-                    value.status === 'running'
-                      ? 'var(--color-ok, #22c55e)'
-                      : 'var(--color-warn, #f59e0b)',
+                  color: statusColor(value.status),
                 }}
               >
-                {value.status}
+                {value.status === 'disabled' ? t.common.disabled : value.status}
               </strong>
             </div>
             <small style={{ display: 'block', opacity: 0.8, marginBottom: '.5rem' }}>
               {value.message}
             </small>
             <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', marginTop: '.5rem' }}>
-              <button onClick={() => restart(name)}>{t.stack_services.restart}</button>
+              {value.status !== 'disabled' && (
+                <button onClick={() => restart(name)}>{t.stack_services.restart}</button>
+              )}
               {value.dashboard_url && (
                 <a
                   href={value.dashboard_url}

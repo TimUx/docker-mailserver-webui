@@ -5,7 +5,7 @@ from app.api.deps import csrf_protect, get_current_user
 from app.db.session import get_db
 from app.models.dkim_key import DkimKey
 from app.schemas.dkim import DkimGenerate
-from app.services.dkim import DkimError, DkimService
+from app.services.dkim import DkimError, DkimService, validate_names
 
 router = APIRouter(prefix="/dkim", tags=["dkim"])
 service = DkimService()
@@ -43,12 +43,13 @@ def get_key(domain: str, selector: str = "dkim", db: Session = Depends(get_db), 
 @router.post("/generate", dependencies=[Depends(csrf_protect)])
 def generate_key(payload: DkimGenerate, db: Session = Depends(get_db), _=Depends(get_current_user)):
     try:
-        dns_record = service.generate(payload.domain, payload.selector, payload.bits)
+        domain, selector = validate_names(payload.domain, payload.selector)
+        dns_record = service.generate(domain, selector, payload.bits)
     except DkimError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     existing = db.query(DkimKey).filter(
-        DkimKey.domain == payload.domain, DkimKey.selector == payload.selector
+        DkimKey.domain == domain, DkimKey.selector == selector
     ).first()
     if existing:
         existing.dns_record = dns_record
@@ -56,7 +57,7 @@ def generate_key(payload: DkimGenerate, db: Session = Depends(get_db), _=Depends
         db.refresh(existing)
         key = existing
     else:
-        key = DkimKey(domain=payload.domain, selector=payload.selector, dns_record=dns_record)
+        key = DkimKey(domain=domain, selector=selector, dns_record=dns_record)
         db.add(key)
         db.commit()
         db.refresh(key)

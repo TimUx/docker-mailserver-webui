@@ -65,3 +65,6 @@ jobs:
 
       - name: Build Docker image
         run: docker build --file docker/webui.Dockerfile --tag docker-mailserver-webui:ci .
+
+      - name: Smoke test
+        run: sh docker/smoke-test.sh docker-mailserver-webui:ci

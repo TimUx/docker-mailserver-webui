@@ -3,8 +3,9 @@ import { api, csrfHeaders } from '../api/client';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
+import { SERVICE_LABELS, serviceLabel, statusColor } from '../services';
 
-type ServiceInfo = { status: string; message: string; container: string; dashboard_url?: string; version?: string };
+type ServiceInfo = { status: string; message: string; container: string; dashboard_url?: string; version?: string; product?: string };
 
 type RspamdStat = {
   scanned?: number;
@@ -36,12 +37,6 @@ type MailQueueData = { ok: boolean; count: number; entries: MailQueueEntry[]; ra
 type DoveadmConn = { username: string; service: string; pid: string; ip: string; secured: boolean };
 type DoveadmData = { ok: boolean; connections: DoveadmConn[]; count: number; raw?: string };
 
-function statusColor(status: string): string {
-  if (status === 'running') return 'var(--color-ok, #22c55e)';
-  if (status === 'unknown') return 'var(--color-muted, #94a3b8)';
-  return 'var(--color-warn, #f59e0b)';
-}
-
 function supervisorColor(status: string): string {
   if (status === 'RUNNING') return 'var(--color-ok, #22c55e)';
   if (status === 'STOPPED' || status === 'EXITED') return 'var(--color-warn, #f59e0b)';
@@ -53,13 +48,6 @@ const SERVICE_ICONS: Record<string, string> = {
   redis: '⚡',
   clamav: '🦠',
   mailserver: '📮',
-};
-
-const SERVICE_LABELS: Record<string, string> = {
-  rspamd: 'Rspamd – Spam Filter',
-  redis: 'Redis – Cache',
-  clamav: 'ClamAV – Virus Scanner',
-  mailserver: 'docker-mailserver',
 };
 
 export function ObservabilityPage() {
@@ -81,7 +69,11 @@ export function ObservabilityPage() {
   useRefreshListener(load);
 
   const restart = async (name: string) => {
-    await api.post(`/integrations/${name}/restart`, {}, { headers: csrfHeaders(csrf) });
+    try {
+      await api.post(`/integrations/${name}/restart`, {}, { headers: csrfHeaders(csrf) });
+    } catch (e: any) {
+      window.alert(`${t.common.restart_failed}: ${e?.response?.data?.detail ?? name}`);
+    }
     void load();
   };
 
@@ -104,11 +96,11 @@ export function ObservabilityPage() {
           : Object.entries(data.services ?? {}).map(([name, svc]) => (
               <div key={name} className="stat-card" style={{ textAlign: 'left' }}>
                 <div style={{ fontSize: '1.3rem', marginBottom: '.3rem' }}>
-                  {SERVICE_ICONS[name] ?? '🔧'} {SERVICE_LABELS[name] ?? name}
+                  {SERVICE_ICONS[name] ?? '🔧'} {serviceLabel(name, svc.product)}
                 </div>
                 <div style={{ marginBottom: '.25rem' }}>
                   {t.common.status}:{' '}
-                  <strong style={{ color: statusColor(svc.status) }}>{svc.status}</strong>
+                  <strong style={{ color: statusColor(svc.status) }}>{svc.status === 'disabled' ? t.common.disabled : svc.status}</strong>
                 </div>
                 {svc.message && (
                   <small style={{ display: 'block', opacity: .75, marginBottom: '.4rem' }}>
@@ -121,7 +113,9 @@ export function ObservabilityPage() {
                   </small>
                 )}
                 <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', marginTop: '.4rem' }}>
-                  <button onClick={() => restart(name)}>{t.observability.restart}</button>
+                  {svc.status !== 'disabled' && (
+                    <button onClick={() => restart(name)}>{t.observability.restart}</button>
+                  )}
                   {svc.dashboard_url && (
                     <a href={svc.dashboard_url} target="_blank" rel="noreferrer" className="button-link">
                       {t.observability.open_dashboard}

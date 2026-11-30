@@ -109,6 +109,32 @@ If `mailserver.env` lives at a non-default path (and is bind-mounted into the We
 MAILSERVER_ENV_PATH=/config/mailserver.env
 ```
 
+### docker-mailserver v17 (services inside the mailserver container)
+
+If Rspamd, Valkey and ClamAV run inside the mailserver container instead of their own containers, point all names at it:
+
+```env
+DMS_CONTAINER_NAME=mail-server
+RSPAMD_CONTAINER_NAME=mail-server
+REDIS_CONTAINER_NAME=mail-server
+CLAMAV_CONTAINER_NAME=mail-server
+RSPAMD_CONTROLLER_URL=http://mail-server:11334/stat
+RSPAMD_WEB_HOST=mail-server:11334
+```
+
+The WebUI detects this layout (same container ID, or same name) and the DMS version (`DMS_RELEASE`, then the image label `org.opencontainers.image.version`, then the image tag) on every request, so nothing has to be changed after an upgrade.
+
+| | Separate containers | Inside DMS |
+|---|---|---|
+| Redis / Valkey status | `redis-cli`, else `valkey-cli` | v17+: `valkey-cli`; older: `redis-cli`; unknown: whichever exists |
+| ClamAV status | `clamdscan --version` | clamd must answer `PING` (socket on v17+, `clamdscan` first on older versions) |
+| Restart of a service | `docker restart <container>` | `supervisorctl restart <program>`; the container is never restarted |
+| New DKIM keys | `${RSPAMD_DKIM_PATH}/<domain>.<selector>.key` | v17+: `/tmp/docker-mailserver/rspamd/dkim/<domain>-<selector>.private` |
+
+Inside DMS, a service that is switched off (`ENABLE_CLAMAV`, `ENABLE_RSPAMD_VALKEY`) is shown as *disabled*. Existing DKIM keys are never overwritten; use a new selector to rotate a key.
+
+> **When migrating:** names saved under **Settings → Application Settings** override the environment variables. Update them there as well. A saved name without a matching container is logged as a warning at startup. `RSPAMD_WEB_HOST` is the exception: nginx always reads it from the environment.
+
 ---
 
 ## Configuration
@@ -134,6 +160,7 @@ cp .env.example .env
 | `RSPAMD_CONTROLLER_URL` | `http://mail-rspamd:11334/stat` | Full URL of the Rspamd controller statistics endpoint |
 | `RSPAMD_CONTROLLER_PASSWORD` | — | Optional password for the Rspamd controller |
 | `RSPAMD_WEB_HOST` | `mail-rspamd:11334` | Rspamd web host used for the dashboard link |
+| `RSPAMD_DKIM_PATH` | `/var/lib/rspamd/dkim` | DKIM key directory in a separate Rspamd container (not used with DMS v17 internal Rspamd) |
 | `STACK_BASE_PATH` | `/srv/apps/mailserver` | Absolute path to your mail stack directory on the host |
 | `MAILSERVER_ENV_PATH` | `${STACK_BASE_PATH}/mailserver.env` | Path to `mailserver.env` (must be bind-mounted into the WebUI container) |
 
@@ -151,7 +178,7 @@ The Dashboard is the first page you see after logging in. It gives you an at-a-g
 
 - **Summary cards** — total number of domains, mail accounts, aliases, and active IMAPSync jobs.
 - **System health indicator** — an aggregated status that turns red as soon as any monitored service is unhealthy.
-- **Per-service status cards** — individual status and version information for docker-mailserver, Rspamd, Redis, and ClamAV. When a tag of `latest` is used, the version is resolved from the container image labels.
+- **Per-service status cards** — individual status and version information for docker-mailserver, Rspamd, Redis, and ClamAV. The docker-mailserver version is also shown for images referenced by digest.
 - **Restart buttons** — each service card has a ↺ Restart button to bounce that service without leaving the browser.
 - **Last IMAPSync status** — a quick summary of the most recently executed sync job.
 
@@ -275,7 +302,7 @@ The DNS Wizard generates the recommended DNS records for each of your managed do
 4. Click the **copy** icon next to any value to copy it to the clipboard.
 5. Paste each record into your DNS provider's management console.
 
-> DKIM records are read directly from the docker-mailserver configuration. Ensure your DKIM keys are already generated (`setup config dkim`) before opening the DNS Wizard.
+> Generate DKIM keys on the **DKIM Keys** page first. Until then, the wizard shows the command that matches your layout and DMS version.
 
 ![DNS Wizard](docs/screenshots/dns-wizard.svg)
 
@@ -531,7 +558,7 @@ Go to **Actions → Publish Docker image to GHCR → Run workflow** in your repo
 **Output images:**
 
 ```
-ghcr.io/<owner>/<repo>:latest
+ghcr.io/<owner>/<repo>:latest      # only when run on the default branch
 ghcr.io/<owner>/<repo>:sha-<commit-sha>
 ```
 

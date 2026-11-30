@@ -3,20 +3,15 @@ import { api, csrfHeaders } from '../api/client';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
+import { serviceLabel, statusColor } from '../services';
 
-type ServiceInfo = { status: string; message: string; container: string; dashboard_url?: string; version?: string };
+type ServiceInfo = { status: string; message: string; container: string; dashboard_url?: string; version?: string; product?: string };
 
-const KNOWN_SERVICES: { key: string; icon: string; label: string }[] = [
-  { key: 'rspamd', icon: '🛡️', label: 'Rspamd – Spam Filter' },
-  { key: 'redis',  icon: '⚡',  label: 'Redis – Cache' },
-  { key: 'clamav', icon: '🦠', label: 'ClamAV – Virus Scanner' },
+const KNOWN_SERVICES: { key: string; icon: string }[] = [
+  { key: 'rspamd', icon: '🛡️' },
+  { key: 'redis',  icon: '⚡' },
+  { key: 'clamav', icon: '🦠' },
 ];
-
-function statusColor(status: string): string {
-  if (status === 'running') return 'var(--color-ok, #22c55e)';
-  if (status === 'unknown') return 'var(--color-muted, #94a3b8)';
-  return 'var(--color-warn, #f59e0b)';
-}
 
 export function DashboardPage() {
   const [stats, setStats] = useState<Record<string, any> | null>(null);
@@ -33,7 +28,11 @@ export function DashboardPage() {
   useRefreshListener(load);
 
   const restart = async (name: string) => {
-    await api.post(`/integrations/${name}/restart`, {}, { headers: csrfHeaders(csrf) });
+    try {
+      await api.post(`/integrations/${name}/restart`, {}, { headers: csrfHeaders(csrf) });
+    } catch (e: any) {
+      window.alert(`${t.common.restart_failed}: ${e?.response?.data?.detail ?? name}`);
+    }
     void load();
   };
 
@@ -78,15 +77,15 @@ export function DashboardPage() {
         </div>
 
         {/* Security service cards – always visible */}
-        {KNOWN_SERVICES.map(({ key, icon, label }) => {
+        {KNOWN_SERVICES.map(({ key, icon }) => {
           const value: ServiceInfo = services[key] ?? FALLBACK_SERVICE;
           return (
             <div key={key} className="stat-card" style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: '1.4rem', marginBottom: '.4rem' }}>{icon} {label}</div>
+              <div style={{ fontSize: '1.4rem', marginBottom: '.4rem' }}>{icon} {serviceLabel(key, value.product)}</div>
               <div style={{ marginBottom: '.25rem' }}>
                 {t.common.status}:{' '}
                 <strong style={{ color: statusColor(stats === null ? t.common.unknown : value.status) }}>
-                  {stats === null ? '…' : value.status}
+                  {stats === null ? '…' : value.status === 'disabled' ? t.common.disabled : value.status}
                 </strong>
               </div>
               {stats !== null && value.message && (
@@ -97,7 +96,9 @@ export function DashboardPage() {
               )}
               {stats !== null && (
                 <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', marginTop: '.5rem' }}>
-                  <button onClick={() => restart(key)}>{t.dashboard.restart}</button>
+                  {value.status !== 'disabled' && (
+                    <button onClick={() => restart(key)}>{t.dashboard.restart}</button>
+                  )}
                   {value.dashboard_url && (
                     <a href={value.dashboard_url} target="_blank" rel="noreferrer" className="button-link">
                       {t.dashboard.open_dashboard}

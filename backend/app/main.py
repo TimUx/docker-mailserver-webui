@@ -16,7 +16,7 @@ from app.models.imapsync_job import ImapSyncJob  # noqa: F401 – ensure table i
 from app.models.managed_domain import ManagedDomain  # noqa: F401 – ensure table is created
 from app.services.runtime import get_imapsync_service
 from app.services.security import hash_password, verify_password
-from app.services.settings import load_settings_from_db, seed_settings
+from app.services.settings import load_settings_from_db, seed_settings, warn_about_missing_containers
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -72,6 +72,7 @@ async def lifespan(_: FastAPI):
         # Seed DB settings from env vars on first run, then load DB values into runtime
         seed_settings(db)
         load_settings_from_db(db)
+        warn_about_missing_containers(db)
         get_imapsync_service().bootstrap(db)
     finally:
         db.close()
