@@ -18,6 +18,8 @@ export type Translations = {
     save_failed: string;
     saving: string;
     saved: string;
+    created: string;
+    deleted: string;
     unknown: string;
     filter_ph: string;
     new_password_ph: string;
@@ -56,6 +58,7 @@ export type Translations = {
     sign_in: string;
     signing_in: string;
     login_failed: string;
+    too_many_attempts: string;
     network_error: string;
     server_error: string;
   };
@@ -91,6 +94,8 @@ export type Translations = {
     aliases_col: string;
     note_col: string;
     delete_confirm: (email: string) => string;
+    email_required: string;
+    password_required: string;
     failed_create: string;
     failed_delete: string;
     failed_save: string;
@@ -107,6 +112,8 @@ export type Translations = {
     edit_destinations: string;
     add_dest_ph: string;
     no_destinations: string;
+    alias_required: string;
+    dest_required: string;
     failed_add_destination: string;
     delete_alias_confirm: (alias: string) => string;
     alias_col: string;

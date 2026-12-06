@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, csrfHeaders } from '../api/client';
+import { api, csrfHeaders, extractDetail } from '../api/client';
+import { useToast } from '../components/Toast';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -69,6 +70,7 @@ export function AliasesPage() {
   const [newDest, setNewDest] = useState('');
   const [mailboxes, setMailboxes] = useState<string[]>([]);
   const csrf = useAuth((s) => s.csrfToken);
+  const toast = useToast((s) => s.add);
   const { t } = useTranslation();
 
   const load = useCallback(() => {
@@ -106,11 +108,14 @@ export function AliasesPage() {
 
   const create = async () => {
     setError('');
+    if (!alias.trim()) { setError(t.aliases.alias_required); return; }
+    if (!destination.trim()) { setError(t.aliases.dest_required); return; }
     try {
       await api.post('/dms/aliases', { alias, destination }, { headers: csrfHeaders(csrf) });
+      toast(t.common.created);
       setAlias(''); setDestination('');
       void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.aliases.failed_create); }
+    } catch (e: any) { setError(extractDetail(e, t.aliases.failed_create)); }
   };
 
   const removeAlias = async (group: AliasGroup) => {
@@ -120,8 +125,9 @@ export function AliasesPage() {
         await api.delete('/dms/aliases', { data: { alias: group.alias, destination: dest }, headers: csrfHeaders(csrf) });
       }
       if (editAliasTarget === group.alias) setEditAliasTarget(null);
+      toast(t.common.deleted);
       void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.aliases.failed_delete); }
+    } catch (e: any) { setError(extractDetail(e, t.aliases.failed_delete)); }
   };
 
   const removeDestination = async (aliasAddr: string, dest: string) => {
@@ -129,7 +135,7 @@ export function AliasesPage() {
     try {
       await api.delete('/dms/aliases', { data: { alias: aliasAddr, destination: dest }, headers: csrfHeaders(csrf) });
       void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.aliases.failed_delete); }
+    } catch (e: any) { setError(extractDetail(e, t.aliases.failed_delete)); }
   };
 
   const addDestination = async () => {
@@ -139,7 +145,7 @@ export function AliasesPage() {
       await api.post('/dms/aliases', { alias: editAliasTarget, destination: newDest }, { headers: csrfHeaders(csrf) });
       setNewDest('');
       void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.aliases.failed_add_destination); }
+    } catch (e: any) { setError(extractDetail(e, t.aliases.failed_add_destination)); }
   };
 
   const startEditDestinations = (aliasAddr: string) => {
@@ -166,8 +172,9 @@ export function AliasesPage() {
     if (!editTarget) return;
     try {
       await api.put('/dms/aliases/notes', { alias: editTarget, note: editNote }, { headers: csrfHeaders(csrf) });
+      toast(t.common.saved);
       cancelEditNote(); void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.aliases.failed_save); }
+    } catch (e: any) { setError(extractDetail(e, t.aliases.failed_save)); }
   };
 
   const visible = useMemo(() => {

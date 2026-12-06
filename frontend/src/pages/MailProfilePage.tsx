@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../api/client';
+import { api, extractDetail } from '../api/client';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
 
@@ -59,7 +59,7 @@ export function MailProfilePage() {
       const r = await api.get(`/mail-profile/${domainName.trim()}`, { params });
       setResult(r.data);
     } catch (e: any) {
-      setError(e?.response?.data?.detail ?? t.mail_profiles.failed_generate);
+      setError(extractDetail(e, t.mail_profiles.failed_generate));
     } finally {
       setLoading(false);
     }

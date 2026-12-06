@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, csrfHeaders } from '../api/client';
+import { api, csrfHeaders, extractDetail } from '../api/client';
+import { useToast } from '../components/Toast';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -24,6 +25,7 @@ export function DkimPage() {
   const [scanning, setScanning] = useState(false);
   const [scanMsg, setScanMsg] = useState('');
   const csrf = useAuth((s) => s.csrfToken);
+  const toast = useToast((s) => s.add);
   const { t } = useTranslation();
 
   const defaultState = (key: DkimKey | null): DkimState => ({
@@ -77,11 +79,12 @@ export function DkimPage() {
       }, { headers: csrfHeaders(csrf) });
       const key: DkimKey = res.data;
       setDkimMap((prev) => ({ ...prev, [domain]: key }));
+      toast(t.common.created);
       setState(domain, { generating: false, key, expanded: true });
     } catch (e: any) {
       setState(domain, {
         generating: false,
-        error: e?.response?.data?.detail ?? t.dkim.failed_generate,
+        error: extractDetail(e, t.dkim.failed_generate),
       });
     }
   };

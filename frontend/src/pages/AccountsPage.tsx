@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, csrfHeaders } from '../api/client';
+import { api, csrfHeaders, extractDetail } from '../api/client';
+import { useToast } from '../components/Toast';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -74,6 +75,7 @@ export function AccountsPage() {
   const [editMode, setEditMode] = useState<EditMode>('none');
   const [editValue, setEditValue] = useState('');
   const [error, setError] = useState('');
+  const toast = useToast((s) => s.add);
   const { t } = useTranslation();
 
   const load = useCallback(() => {
@@ -116,19 +118,23 @@ export function AccountsPage() {
 
   const create = async () => {
     setError('');
+    if (!email.trim()) { setError(t.accounts.email_required); return; }
+    if (!password) { setError(t.accounts.password_required); return; }
     try {
       await api.post('/dms/accounts', { email, password, quota }, { headers: csrfHeaders(csrf) });
+      toast(t.common.created);
       setEmail(''); setPassword(''); setQuota('');
       void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.accounts.failed_create); }
+    } catch (e: any) { setError(extractDetail(e, t.accounts.failed_create)); }
   };
 
   const remove = async (addr: string) => {
     if (!confirm(t.accounts.delete_confirm(addr))) return;
     try {
       await api.delete('/dms/accounts', { data: { email: addr }, headers: csrfHeaders(csrf) });
+      toast(t.common.deleted);
       void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.accounts.failed_delete); }
+    } catch (e: any) { setError(extractDetail(e, t.accounts.failed_delete)); }
   };
 
   const startEdit = (addr: string, mode: EditMode) => {
@@ -148,8 +154,9 @@ export function AccountsPage() {
         await api.put('/dms/accounts/notes', { email: editTarget, note: editValue }, { headers: csrfHeaders(csrf) });
       else if (editMode === 'quota')
         await api.put('/dms/accounts/quota', { email: editTarget, quota: editValue }, { headers: csrfHeaders(csrf) });
+      toast(t.common.saved);
       cancelEdit(); void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.accounts.failed_save); }
+    } catch (e: any) { setError(extractDetail(e, t.accounts.failed_save)); }
   };
 
   const visible = useMemo(() => {

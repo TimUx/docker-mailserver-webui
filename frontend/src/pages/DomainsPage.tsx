@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, csrfHeaders } from '../api/client';
+import { api, csrfHeaders, extractDetail } from '../api/client';
+import { useToast } from '../components/Toast';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -14,6 +15,7 @@ export function DomainsPage() {
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
   const csrf = useAuth((s) => s.csrfToken);
+  const toast = useToast((s) => s.add);
   const { t } = useTranslation();
 
   const load = useCallback(() => {
@@ -47,11 +49,12 @@ export function DomainsPage() {
     if (!domain.trim()) { setError(t.domains.domain_required); return; }
     try {
       await api.post('/dms/domains', { domain: domain.trim(), description }, { headers: csrfHeaders(csrf) });
+      toast(t.common.created);
       setDomain('');
       setDescription('');
       void load();
     } catch (e: any) {
-      setError(e?.response?.data?.detail ?? t.domains.failed_add);
+      setError(extractDetail(e, t.domains.failed_add));
     }
   };
 
@@ -59,9 +62,10 @@ export function DomainsPage() {
     if (!confirm(t.domains.delete_confirm(d))) return;
     try {
       await api.delete('/dms/domains', { data: { domain: d }, headers: csrfHeaders(csrf) });
+      toast(t.common.deleted);
       void load();
     } catch (e: any) {
-      setError(e?.response?.data?.detail ?? t.domains.failed_remove);
+      setError(extractDetail(e, t.domains.failed_remove));
     }
   };
 

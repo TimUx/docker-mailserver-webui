@@ -35,13 +35,12 @@ export function LoginPage() {
       }
       if (axios.isAxiosError(err)) {
         if (!err.response) {
-          // Network-level failure: nginx/server not reachable at all.
           setError(t.login.network_error);
+        } else if (err.response.status === 429) {
+          setError(t.login.too_many_attempts);
         } else if (err.response.status === 401) {
-          // Wrong email or password.
           setError(t.login.login_failed);
         } else {
-          // Unexpected server-side error (5xx, etc.).
           setError(t.login.server_error);
         }
       } else {

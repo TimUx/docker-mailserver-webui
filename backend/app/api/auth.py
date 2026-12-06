@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import csrf_protect, get_current_user
 from app.core.config import get_settings
+from app.core.rate_limit import login_limiter
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import AdminPasswordChange, AuthResponse, AuthUser, LoginRequest
@@ -13,10 +14,13 @@ settings = get_settings()
 
 
 @router.post("/login", response_model=AuthResponse)
-def login(payload: LoginRequest, response: Response, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    login_limiter.check(request)
     user = db.query(User).filter(User.email == payload.email, User.is_active.is_(True)).first()
     if not user or not verify_password(payload.password, user.hashed_password):
+        login_limiter.record_failure(request)
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    login_limiter.record_success(request)
     token = create_access_token(user.email)
     csrf_token = create_csrf_token()
     response.set_cookie(settings.session_cookie_name, token, httponly=True, secure=settings.cookie_secure, samesite="strict")
