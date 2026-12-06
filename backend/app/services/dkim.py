@@ -169,42 +169,102 @@ class DkimService:
                 logger.warning("Could not remove temporary directory %s in %s", tmp_dir, layout.container)
         return record
 
+    @staticmethod
+    def _parse_dkim_filename(name: str) -> tuple[str, str, Path | None] | None:
+        """Extract (domain, selector, dns_txt_sidecar_or_None) from a DKIM key filename.
+
+        Supported patterns produced by DMS ``setup dkim keygen`` and by this webui:
+        * ``rsa-{bits}-{selector}-{domain}.private.txt``  (DMS setup tool)
+        * ``{domain}-{selector}.private``                 (webui / DMS v17 layout)
+        * ``{domain}.{selector}.key``                     (external rspamd)
+        """
+        # DMS setup tool: rsa-2048-mail-pedraja.es.private.txt
+        m = re.match(r"rsa-\d+-(.+)\.private\.txt$", name)
+        if m:
+            rest = m.group(1)                       # e.g. "mail-pedraja.es"
+            parts = rest.split("-", 1)
+            if len(parts) == 2 and "." in parts[1]:
+                return parts[1], parts[0], None     # domain, selector
+            return None
+
+        # Webui / DMS v17 layout: pedraja.es-dkim.private
+        if name.endswith(".private"):
+            stem = name.removesuffix(".private")
+            parts = stem.rsplit("-", 1)
+            if len(parts) == 2 and "." in parts[0]:
+                return parts[0], parts[1], None
+
+        # External rspamd: pedraja.es.dkim.key
+        if name.endswith(".key"):
+            stem = name.removesuffix(".key")
+            parts = stem.rsplit(".", 1)
+            if len(parts) == 2:
+                return parts[0], parts[1], None
+
+        return None
+
     def scan_filesystem(self) -> list[dict[str, str]]:
         """Scan the mounted config volume for pre-existing DKIM private keys.
 
         Returns a list of dicts with ``domain``, ``selector``, and ``dns_record``.
         """
         discovered: list[dict[str, str]] = []
-        dirs_checked: set[str] = set()
+        seen: set[tuple[str, str]] = set()
+        config_root = Path(settings.dms_config_mount_path)
 
-        for dkim_dir, is_v17 in (
-            (Path(settings.dms_config_mount_path) / "rspamd" / "dkim", True),
-            (Path(settings.rspamd_dkim_path), False),
-        ):
-            resolved = str(dkim_dir.resolve())
-            if resolved in dirs_checked or not dkim_dir.is_dir():
+        scan_dirs = [
+            config_root / "rspamd" / "dkim",
+            Path(settings.rspamd_dkim_path),
+        ]
+
+        for dkim_dir in scan_dirs:
+            if not dkim_dir.is_dir():
                 continue
-            dirs_checked.add(resolved)
-
             for key_file in dkim_dir.iterdir():
                 if not key_file.is_file():
                     continue
-                name = key_file.name
-                domain = selector = None
+                parsed = self._parse_dkim_filename(key_file.name)
+                if not parsed:
+                    continue
+                domain, selector, _ = parsed
+                domain = domain.lower()
+                if (domain, selector) in seen:
+                    continue
+                seen.add((domain, selector))
+                # Prefer the sidecar .public.dns.txt written by DMS setup tool
+                dns_txt_path = key_file.with_name(
+                    key_file.name.replace(".private.txt", ".public.dns.txt")
+                        .replace(".private", ".public.dns.txt")
+                        .replace(".key", ".dns.txt")
+                )
+                dns_record = None
+                if dns_txt_path.is_file() and dns_txt_path != key_file:
+                    try:
+                        dns_record = dns_txt_path.read_text().strip()
+                    except OSError:
+                        pass
+                if not dns_record:
+                    dns_record = _extract_dns_record_from_file(key_file)
+                if dns_record:
+                    discovered.append({"domain": domain, "selector": selector, "dns_record": dns_record})
 
-                if is_v17 and name.endswith(".private"):
-                    parts = name.removesuffix(".private").rsplit("-", 1)
-                    if len(parts) == 2 and "." in parts[0]:
-                        domain, selector = parts
-                elif name.endswith(".key"):
-                    parts = name.removesuffix(".key").rsplit(".", 1)
-                    if len(parts) == 2:
-                        domain, selector = parts
-
-                if domain and selector:
+        # OpenDKIM legacy: opendkim/keys/{domain}/{selector}.private
+        opendkim_dir = config_root / "opendkim" / "keys"
+        if opendkim_dir.is_dir():
+            for domain_dir in opendkim_dir.iterdir():
+                if not domain_dir.is_dir():
+                    continue
+                domain = domain_dir.name.lower()
+                for key_file in domain_dir.iterdir():
+                    if not key_file.is_file() or not key_file.name.endswith(".private"):
+                        continue
+                    selector = key_file.name.removesuffix(".private")
+                    if (domain, selector) in seen:
+                        continue
+                    seen.add((domain, selector))
                     dns_record = _extract_dns_record_from_file(key_file)
                     if dns_record:
-                        discovered.append({"domain": domain.lower(), "selector": selector, "dns_record": dns_record})
+                        discovered.append({"domain": domain, "selector": selector, "dns_record": dns_record})
 
         return discovered
 
