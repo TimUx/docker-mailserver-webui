@@ -74,6 +74,7 @@ export function AppLayout() {
         >
           <option value="en">🌐 EN</option>
           <option value="de">🌐 DE</option>
+          <option value="es">🌐 ES</option>
         </select>
         {links.map(([to, icon, label]) => (
           <Link key={to} to={to} className={location.pathname === to ? 'active' : ''}>

@@ -1,13 +1,14 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { en } from './en';
 import { de } from './de';
+import { es } from './es';
 import type { Translations } from './translations';
 
-export type Locale = 'en' | 'de';
+export type Locale = 'en' | 'de' | 'es';
 
 const LOCALE_STORAGE_KEY = 'dms-locale';
 
-const locales: Record<Locale, Translations> = { en, de };
+const locales: Record<Locale, Translations> = { en, de, es };
 
 function detectLocale(): Locale {
   const saved = localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
