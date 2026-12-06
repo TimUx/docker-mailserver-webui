@@ -1,9 +1,14 @@
 """Service for generating DKIM keys via the container running rspamd."""
+import base64
 import logging
 import re
 import shlex
 import subprocess
 from dataclasses import dataclass
+from pathlib import Path
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ed25519 as ed25519_types
 
 from app.core.config import get_settings
 from app.services import dms
@@ -25,6 +30,22 @@ _MODE = "0640"
 
 class DkimError(Exception):
     pass
+
+
+def _extract_dns_record_from_file(key_path: Path) -> str | None:
+    """Read a PEM private key and return the DKIM DNS TXT record value (``v=DKIM1; …``)."""
+    try:
+        private_key = serialization.load_pem_private_key(key_path.read_bytes(), password=None)
+        public_der = private_key.public_key().public_bytes(
+            encoding=serialization.Encoding.DER,
+            format=serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+        p_value = base64.b64encode(public_der).decode()
+        k_type = "ed25519" if isinstance(private_key, ed25519_types.Ed25519PrivateKey) else "rsa"
+        return f"v=DKIM1; k={k_type}; p={p_value}"
+    except Exception as exc:
+        logger.warning("Could not extract public key from %s: %s", key_path, exc)
+        return None
 
 
 def validate_names(domain: str, selector: str) -> tuple[str, str]:
@@ -147,6 +168,45 @@ class DkimService:
             if not cleanup.ok:
                 logger.warning("Could not remove temporary directory %s in %s", tmp_dir, layout.container)
         return record
+
+    def scan_filesystem(self) -> list[dict[str, str]]:
+        """Scan the mounted config volume for pre-existing DKIM private keys.
+
+        Returns a list of dicts with ``domain``, ``selector``, and ``dns_record``.
+        """
+        discovered: list[dict[str, str]] = []
+        dirs_checked: set[str] = set()
+
+        for dkim_dir, is_v17 in (
+            (Path(settings.dms_config_mount_path) / "rspamd" / "dkim", True),
+            (Path(settings.rspamd_dkim_path), False),
+        ):
+            resolved = str(dkim_dir.resolve())
+            if resolved in dirs_checked or not dkim_dir.is_dir():
+                continue
+            dirs_checked.add(resolved)
+
+            for key_file in dkim_dir.iterdir():
+                if not key_file.is_file():
+                    continue
+                name = key_file.name
+                domain = selector = None
+
+                if is_v17 and name.endswith(".private"):
+                    parts = name.removesuffix(".private").rsplit("-", 1)
+                    if len(parts) == 2 and "." in parts[0]:
+                        domain, selector = parts
+                elif name.endswith(".key"):
+                    parts = name.removesuffix(".key").rsplit(".", 1)
+                    if len(parts) == 2:
+                        domain, selector = parts
+
+                if domain and selector:
+                    dns_record = _extract_dns_record_from_file(key_file)
+                    if dns_record:
+                        discovered.append({"domain": domain.lower(), "selector": selector, "dns_record": dns_record})
+
+        return discovered
 
     def keygen_command(self, domain: str, selector: str, bits: int = 2048) -> str:
         """Shell command a user can run by hand, matching the current layout."""

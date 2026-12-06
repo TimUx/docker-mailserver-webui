@@ -152,6 +152,9 @@ export const de: Translations = {
     failed_generate: 'DKIM-Schlüssel konnte nicht generiert werden',
     failed_load: 'DKIM-Schlüssel konnten nicht geladen werden',
     key_for: (domain) => `DKIM-Schlüssel für ${domain}`,
+    scan: '🔍 Vorhandene Schlüssel scannen',
+    scanning: '…Scannen',
+    scan_imported: (count) => count === 0 ? 'Keine neuen Schlüssel gefunden' : `${count} Schlüssel importiert`,
   },
   imapsync: {
     title: '📬 IMAPSync',

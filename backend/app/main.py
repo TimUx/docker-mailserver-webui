@@ -14,12 +14,33 @@ from app.models.alias_note import AliasNote  # noqa: F401 – ensure table is cr
 from app.models.dkim_key import DkimKey  # noqa: F401 – ensure table is created
 from app.models.imapsync_job import ImapSyncJob  # noqa: F401 – ensure table is created
 from app.models.managed_domain import ManagedDomain  # noqa: F401 – ensure table is created
+from app.services.dkim import DkimService
 from app.services.runtime import get_imapsync_service
 from app.services.security import hash_password, verify_password
 from app.services.settings import load_settings_from_db, seed_settings, warn_about_missing_containers
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+
+def _import_existing_dkim_keys(db) -> None:
+    """Scan the filesystem for pre-existing DKIM keys and import any missing from the DB."""
+    try:
+        discovered = DkimService().scan_filesystem()
+    except Exception as exc:
+        logger.warning("DKIM filesystem scan failed: %s", exc)
+        return
+    imported = 0
+    for item in discovered:
+        exists = db.query(DkimKey).filter(
+            DkimKey.domain == item["domain"], DkimKey.selector == item["selector"]
+        ).first()
+        if not exists:
+            db.add(DkimKey(domain=item["domain"], selector=item["selector"], dns_record=item["dns_record"]))
+            imported += 1
+    if imported:
+        db.commit()
+        logger.info("Imported %d pre-existing DKIM key(s) from filesystem", imported)
 
 
 def _run_migrations() -> None:
@@ -69,6 +90,7 @@ async def lifespan(_: FastAPI):
                 admin_user.hashed_password = hash_password(settings.admin_password)
                 db.commit()
                 logger.info("Updated admin password for %s", settings.admin_email)
+        _import_existing_dkim_keys(db)
         # Seed DB settings from env vars on first run, then load DB values into runtime
         seed_settings(db)
         load_settings_from_db(db)

@@ -150,6 +150,9 @@ export type Translations = {
     failed_generate: string;
     failed_load: string;
     key_for: (domain: string) => string;
+    scan: string;
+    scanning: string;
+    scan_imported: (count: number) => string;
   };
   imapsync: {
     title: string;

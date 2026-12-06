@@ -27,6 +27,38 @@ def list_keys(db: Session = Depends(get_db), _=Depends(get_current_user)):
     }
 
 
+@router.post("/scan", dependencies=[Depends(csrf_protect)])
+def scan_keys(db: Session = Depends(get_db), _=Depends(get_current_user)):
+    """Scan the filesystem for pre-existing DKIM keys and import any missing from the DB."""
+    try:
+        discovered = service.scan_filesystem()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    imported = 0
+    for item in discovered:
+        exists = db.query(DkimKey).filter(
+            DkimKey.domain == item["domain"], DkimKey.selector == item["selector"]
+        ).first()
+        if not exists:
+            db.add(DkimKey(domain=item["domain"], selector=item["selector"], dns_record=item["dns_record"]))
+            imported += 1
+    if imported:
+        db.commit()
+    keys = db.query(DkimKey).order_by(DkimKey.domain, DkimKey.selector).all()
+    return {
+        "imported": imported,
+        "keys": [
+            {
+                "domain": k.domain,
+                "selector": k.selector,
+                "dns_record": k.dns_record,
+                "created_at": k.created_at.isoformat() if k.created_at else None,
+            }
+            for k in keys
+        ],
+    }
+
+
 @router.get("/{domain}")
 def get_key(domain: str, selector: str = "dkim", db: Session = Depends(get_db), _=Depends(get_current_user)):
     key = db.query(DkimKey).filter(DkimKey.domain == domain, DkimKey.selector == selector).first()

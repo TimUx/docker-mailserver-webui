@@ -152,6 +152,9 @@ export const es: Translations = {
     failed_generate: 'Error al generar la clave DKIM',
     failed_load: 'Error al cargar las claves DKIM',
     key_for: (domain) => `Clave DKIM de ${domain}`,
+    scan: '🔍 Escanear claves existentes',
+    scanning: '…Escaneando',
+    scan_imported: (count) => count === 0 ? 'No se encontraron claves nuevas' : `${count} clave(s) importada(s)`,
   },
   imapsync: {
     title: '📬 IMAPSync',

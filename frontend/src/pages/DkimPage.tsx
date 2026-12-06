@@ -21,6 +21,8 @@ export function DkimPage() {
   const [dkimMap, setDkimMap] = useState<Record<string, DkimKey>>({});
   const [states, setStates] = useState<Record<string, DkimState>>({});
   const [loadError, setLoadError] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const [scanMsg, setScanMsg] = useState('');
   const csrf = useAuth((s) => s.csrfToken);
   const { t } = useTranslation();
 
@@ -84,10 +86,30 @@ export function DkimPage() {
     }
   };
 
+  const scanKeys = async () => {
+    setScanning(true);
+    setScanMsg('');
+    try {
+      const res = await api.post('/dkim/scan', {}, { headers: csrfHeaders(csrf) });
+      setScanMsg(t.dkim.scan_imported(res.data.imported));
+      load();
+    } catch {
+      setScanMsg(t.dkim.failed_load);
+    } finally {
+      setScanning(false);
+    }
+  };
+
   return (
     <div className="panel">
       <h1>{t.dkim.title}</h1>
       <p>{t.dkim.desc}</p>
+      <div style={{ display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap', marginBottom: '.5rem' }}>
+        <button onClick={scanKeys} disabled={scanning}>
+          {scanning ? t.dkim.scanning : t.dkim.scan}
+        </button>
+        {scanMsg && <span style={{ fontSize: '.85rem', opacity: .8 }}>{scanMsg}</span>}
+      </div>
       {loadError && <p style={{ color: 'var(--color-warn, #f59e0b)' }}>{loadError}</p>}
 
       {domains.length === 0 && !loadError && (
