@@ -144,7 +144,9 @@ class DkimService:
         layout = _layout(domain, selector)
         self._ensure_absent(layout)
         if layout.internal_v17:
-            return self._generate_internal(layout, domain, selector, bits)
+            record = self._generate_internal(layout, domain, selector, bits)
+            self._update_signing_conf(domain, selector, layout.key_path)
+            return record
         output = self._exec(layout, self._keygen_args(domain, selector, layout.key_path, bits))
         return self._parse_dns_record(output)
 
@@ -168,6 +170,48 @@ class DkimService:
             if not cleanup.ok:
                 logger.warning("Could not remove temporary directory %s in %s", tmp_dir, layout.container)
         return record
+
+    @staticmethod
+    def _update_signing_conf(domain: str, selector: str, key_path: str) -> None:
+        """Update rspamd dkim_signing.conf to use the newly generated key."""
+        conf_path = Path(settings.dms_config_mount_path) / "rspamd" / "override.d" / "dkim_signing.conf"
+
+        domains: dict[str, tuple[str, str]] = {}
+        preamble = (
+            "enabled = true;\n"
+            "sign_authenticated = true;\n"
+            "sign_local = false;\n"
+            "try_fallback = false;\n"
+            'use_domain = "header";\n'
+            "use_redis = false;\n"
+            "use_esld = true;\n"
+            "allow_username_mismatch = true;\n"
+            "check_pubkey = true;\n"
+        )
+
+        if conf_path.is_file():
+            content = conf_path.read_text()
+            for m in re.finditer(
+                r'(\S+)\s*\{\s*path\s*=\s*"([^"]+)";\s*selector\s*=\s*"([^"]+)";\s*\}',
+                content,
+            ):
+                domains[m.group(1)] = (m.group(2), m.group(3))
+            pre = re.match(r"(.*?)(?=domain\s*\{)", content, re.DOTALL)
+            if pre and pre.group(1).strip():
+                preamble = pre.group(1)
+        else:
+            conf_path.parent.mkdir(parents=True, exist_ok=True)
+
+        domains[domain] = (key_path, selector)
+
+        entries = []
+        for d, (p, s) in sorted(domains.items()):
+            entries.append(f'    {d} {{\n        path = "{p}";\n        selector = "{s}";\n    }}')
+
+        conf_path.write_text(
+            preamble.rstrip() + "\n\ndomain {\n" + "\n".join(entries) + "\n}\n"
+        )
+        logger.info("Updated dkim_signing.conf for %s (selector=%s)", domain, selector)
 
     @staticmethod
     def _parse_dkim_filename(name: str) -> tuple[str, str, Path | None] | None:
