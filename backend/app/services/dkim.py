@@ -146,6 +146,7 @@ class DkimService:
         if layout.internal_v17:
             record = self._generate_internal(layout, domain, selector, bits)
             self._update_signing_conf(domain, selector, layout.key_path)
+            self._restart_rspamd(layout.container)
             return record
         output = self._exec(layout, self._keygen_args(domain, selector, layout.key_path, bits))
         return self._parse_dns_record(output)
@@ -170,6 +171,15 @@ class DkimService:
             if not cleanup.ok:
                 logger.warning("Could not remove temporary directory %s in %s", tmp_dir, layout.container)
         return record
+
+    @staticmethod
+    def _restart_rspamd(container: str) -> None:
+        """Restart rspamd inside the DMS container so it picks up the new key."""
+        result = docker_exec(container, ["supervisorctl", "restart", "rspamd"], timeout=30)
+        if result.ok:
+            logger.info("Restarted rspamd in %s", container)
+        else:
+            logger.warning("Failed to restart rspamd in %s: %s", container, result.output)
 
     @staticmethod
     def _update_signing_conf(domain: str, selector: str, key_path: str) -> None:
