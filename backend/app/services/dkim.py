@@ -225,30 +225,27 @@ class DkimService:
 
     @staticmethod
     def _parse_dkim_filename(name: str) -> tuple[str, str, Path | None] | None:
-        """Extract (domain, selector, dns_txt_sidecar_or_None) from a DKIM key filename.
+        """Extract ``(domain, selector, None)`` from a DKIM key filename.
 
-        Supported patterns produced by DMS ``setup dkim keygen`` and by this webui:
-        * ``rsa-{bits}-{selector}-{domain}.private.txt``  (DMS setup tool)
-        * ``{domain}-{selector}.private``                 (webui / DMS v17 layout)
-        * ``{domain}.{selector}.key``                     (external rspamd)
+        Recognised patterns:
+
+        * ``rsa-{bits}-{selector}-{domain}.private.txt`` — DMS setup tool
+        * ``{domain}-{selector}.private`` — webui / DMS v17
+        * ``{domain}.{selector}.key`` — standalone rspamd
         """
-        # DMS setup tool: rsa-2048-mail-pedraja.es.private.txt
         m = re.match(r"rsa-\d+-(.+)\.private\.txt$", name)
         if m:
-            rest = m.group(1)                       # e.g. "mail-pedraja.es"
-            parts = rest.split("-", 1)
+            parts = m.group(1).split("-", 1)
             if len(parts) == 2 and "." in parts[1]:
-                return parts[1], parts[0], None     # domain, selector
+                return parts[1], parts[0], None
             return None
 
-        # Webui / DMS v17 layout: pedraja.es-dkim.private
         if name.endswith(".private"):
             stem = name.removesuffix(".private")
             parts = stem.rsplit("-", 1)
             if len(parts) == 2 and "." in parts[0]:
                 return parts[0], parts[1], None
 
-        # External rspamd: pedraja.es.dkim.key
         if name.endswith(".key"):
             stem = name.removesuffix(".key")
             parts = stem.rsplit(".", 1)
