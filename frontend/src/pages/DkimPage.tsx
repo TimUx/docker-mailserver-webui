@@ -89,6 +89,22 @@ export function DkimPage() {
     }
   };
 
+  const deleteKey = async (domain: string) => {
+    if (!confirm(t.dkim.delete_confirm(domain))) return;
+    try {
+      await api.delete(`/dkim/${domain}`, { headers: csrfHeaders(csrf) });
+      setDkimMap((prev) => {
+        const next = { ...prev };
+        delete next[domain];
+        return next;
+      });
+      setState(domain, { key: null, expanded: false });
+      toast(t.common.deleted);
+    } catch (e: any) {
+      setState(domain, { error: extractDetail(e, t.dkim.failed_generate) });
+    }
+  };
+
   const scanKeys = async () => {
     setScanning(true);
     setScanMsg('');
@@ -144,6 +160,13 @@ export function DkimPage() {
                 >
                   {hasKey ? t.dkim.regenerate : t.dkim.generate}
                 </button>
+                {hasKey && (
+                  <button
+                    style={{ flexShrink: 0, color: '#ef4444' }}
+                    onClick={() => deleteKey(d.domain)}
+                    title={t.common.delete}
+                  >🗑</button>
+                )}
                 {hasKey && (
                   <button
                     style={{ flexShrink: 0 }}

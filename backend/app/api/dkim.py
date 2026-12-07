@@ -72,6 +72,15 @@ def get_key(domain: str, selector: str = "dkim", db: Session = Depends(get_db), 
     }
 
 
+@router.delete("/{domain}", dependencies=[Depends(csrf_protect)])
+def delete_key(domain: str, db: Session = Depends(get_db), _=Depends(get_current_user)):
+    deleted = db.query(DkimKey).filter(DkimKey.domain == domain).delete()
+    if not deleted:
+        raise HTTPException(status_code=404, detail="DKIM key not found for this domain")
+    db.commit()
+    return {"deleted": True}
+
+
 @router.post("/generate", dependencies=[Depends(csrf_protect)])
 def generate_key(payload: DkimGenerate, db: Session = Depends(get_db), _=Depends(get_current_user)):
     try:
@@ -80,19 +89,11 @@ def generate_key(payload: DkimGenerate, db: Session = Depends(get_db), _=Depends
     except DkimError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    existing = db.query(DkimKey).filter(
-        DkimKey.domain == domain, DkimKey.selector == selector
-    ).first()
-    if existing:
-        existing.dns_record = dns_record
-        db.commit()
-        db.refresh(existing)
-        key = existing
-    else:
-        key = DkimKey(domain=domain, selector=selector, dns_record=dns_record)
-        db.add(key)
-        db.commit()
-        db.refresh(key)
+    db.query(DkimKey).filter(DkimKey.domain == domain).delete()
+    key = DkimKey(domain=domain, selector=selector, dns_record=dns_record)
+    db.add(key)
+    db.commit()
+    db.refresh(key)
 
     return {
         "domain": key.domain,

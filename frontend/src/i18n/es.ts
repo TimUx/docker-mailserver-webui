@@ -162,6 +162,7 @@ export const es: Translations = {
     scan: '🔍 Escanear claves existentes',
     scanning: '…Escaneando',
     scan_imported: (count) => count === 0 ? 'No se encontraron claves nuevas' : `${count} clave(s) importada(s)`,
+    delete_confirm: (domain) => `¿Eliminar la clave DKIM de ${domain}?`,
   },
   imapsync: {
     title: '📬 IMAPSync',
