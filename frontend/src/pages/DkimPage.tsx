@@ -101,7 +101,7 @@ export function DkimPage() {
       setState(domain, { key: null, expanded: false });
       toast(t.common.deleted);
     } catch (e: any) {
-      setState(domain, { error: extractDetail(e, t.dkim.failed_generate) });
+      setState(domain, { error: extractDetail(e, t.common.save_failed) });
     }
   };
 
@@ -110,7 +110,7 @@ export function DkimPage() {
     setScanMsg('');
     try {
       const res = await api.post('/dkim/scan', {}, { headers: csrfHeaders(csrf) });
-      setScanMsg(t.dkim.scan_imported(res.data.imported));
+      setScanMsg(t.dkim.scan_imported(res.data.imported + (res.data.updated || 0)));
       load();
     } catch {
       setScanMsg(t.dkim.failed_load);
@@ -154,12 +154,6 @@ export function DkimPage() {
                 }}>
                   {hasKey ? t.dkim.configured : t.dkim.not_configured}
                 </span>
-                <button
-                  style={{ flexShrink: 0 }}
-                  onClick={() => setState(d.domain, { expanded: !s.expanded })}
-                >
-                  {hasKey ? t.dkim.regenerate : t.dkim.generate}
-                </button>
                 {hasKey && (
                   <button
                     style={{ flexShrink: 0, color: '#ef4444' }}
@@ -167,14 +161,12 @@ export function DkimPage() {
                     title={t.common.delete}
                   >🗑</button>
                 )}
-                {hasKey && (
-                  <button
-                    style={{ flexShrink: 0 }}
-                    onClick={() => setState(d.domain, { expanded: !s.expanded })}
-                  >
-                    {s.expanded ? '▲' : '▼'}
-                  </button>
-                )}
+                <button
+                  style={{ flexShrink: 0 }}
+                  onClick={() => setState(d.domain, { expanded: !s.expanded })}
+                >
+                  {s.expanded ? '▲' : (hasKey ? t.dkim.regenerate : t.dkim.generate)}
+                </button>
               </div>
 
               {s.expanded && (

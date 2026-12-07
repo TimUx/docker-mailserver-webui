@@ -35,18 +35,24 @@ def scan_keys(db: Session = Depends(get_db), _=Depends(get_current_user)):
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
     imported = 0
+    updated = 0
     for item in discovered:
         exists = db.query(DkimKey).filter(
             DkimKey.domain == item["domain"], DkimKey.selector == item["selector"]
         ).first()
-        if not exists:
+        if exists:
+            if exists.dns_record != item["dns_record"]:
+                exists.dns_record = item["dns_record"]
+                updated += 1
+        else:
             db.add(DkimKey(domain=item["domain"], selector=item["selector"], dns_record=item["dns_record"]))
             imported += 1
-    if imported:
+    if imported or updated:
         db.commit()
     keys = db.query(DkimKey).order_by(DkimKey.domain, DkimKey.selector).all()
     return {
         "imported": imported,
+        "updated": updated,
         "keys": [
             {
                 "domain": k.domain,

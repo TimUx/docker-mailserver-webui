@@ -161,7 +161,7 @@ export const en: Translations = {
     key_for: (domain) => `DKIM Key for ${domain}`,
     scan: '🔍 Scan existing keys',
     scanning: '…Scanning',
-    scan_imported: (count) => count === 0 ? 'No new keys found' : `${count} key(s) imported`,
+    scan_imported: (count) => count === 0 ? 'No changes found' : `${count} key(s) synced`,
     delete_confirm: (domain) => `Delete DKIM key for ${domain}?`,
   },
   imapsync: {

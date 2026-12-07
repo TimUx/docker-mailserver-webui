@@ -161,7 +161,7 @@ export const es: Translations = {
     key_for: (domain) => `Clave DKIM de ${domain}`,
     scan: '🔍 Escanear claves existentes',
     scanning: '…Escaneando',
-    scan_imported: (count) => count === 0 ? 'No se encontraron claves nuevas' : `${count} clave(s) importada(s)`,
+    scan_imported: (count) => count === 0 ? 'Sin cambios' : `${count} clave(s) sincronizada(s)`,
     delete_confirm: (domain) => `¿Eliminar la clave DKIM de ${domain}?`,
   },
   imapsync: {
