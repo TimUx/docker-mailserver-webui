@@ -28,8 +28,8 @@ _THUNDERBIRD_AUTOCONFIG = """\
     </incomingServer>
     <outgoingServer type="smtp">
       <hostname>{hostname}</hostname>
-      <port>587</port>
-      <socketType>STARTTLS</socketType>
+      <port>465</port>
+      <socketType>SSL</socketType>
       <authentication>password-cleartext</authentication>
       <username>%EMAILADDRESS%</username>
     </outgoingServer>
@@ -64,9 +64,9 @@ _IOS_MOBILECONFIG = """\
       <key>OutgoingMailServerHostName</key>
       <string>{hostname}</string>
       <key>OutgoingMailServerPortNumber</key>
-      <integer>587</integer>
+      <integer>465</integer>
       <key>OutgoingMailServerUseSSL</key>
-      <false/>
+      <true/>
       <key>OutgoingMailServerUsername</key>
       <string>user@{domain}</string>
       <key>PayloadDescription</key>
@@ -112,7 +112,7 @@ def _generic_settings(domain: str, hostname: str) -> dict:
         "hostname": hostname,
         "imap": {"host": hostname, "port": 993, "security": "SSL/TLS", "username": f"user@{domain}"},
         "pop3": {"host": hostname, "port": 995, "security": "SSL/TLS", "username": f"user@{domain}"},
-        "smtp": {"host": hostname, "port": 587, "security": "STARTTLS", "username": f"user@{domain}"},
+        "smtp": {"host": hostname, "port": 465, "security": "SSL/TLS", "username": f"user@{domain}"},
         "clients": {
             "thunderbird": {
                 "name": "Mozilla Thunderbird",
@@ -123,20 +123,20 @@ def _generic_settings(domain: str, hostname: str) -> dict:
                 "name": "Microsoft Outlook",
                 "protocol": "IMAP",
                 "incoming": f"Server: {hostname}, Port: 993, SSL",
-                "outgoing": f"Server: {hostname}, Port: 587, STARTTLS",
+                "outgoing": f"Server: {hostname}, Port: 465, SSL/TLS",
             },
             "android": {
                 "name": "Android Mail / Gmail app",
                 "protocol": "IMAP",
                 "incoming": f"Server: {hostname}, Port: 993, SSL",
-                "outgoing": f"Server: {hostname}, Port: 587, STARTTLS",
+                "outgoing": f"Server: {hostname}, Port: 465, SSL/TLS",
                 "note": "Use your full email address as username.",
             },
             "ios": {
                 "name": "Apple Mail (iOS/macOS)",
                 "protocol": "IMAP",
                 "incoming": f"Server: {hostname}, Port: 993, SSL",
-                "outgoing": f"Server: {hostname}, Port: 587, STARTTLS",
+                "outgoing": f"Server: {hostname}, Port: 465, SSL/TLS",
                 "mobileconfig_url": f"/api/mail-profile/{domain}/ios.mobileconfig",
             },
         },
