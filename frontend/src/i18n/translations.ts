@@ -146,6 +146,7 @@ export type Translations = {
     desc: string;
     generate: string;
     regenerate: string;
+    view_key: string;
     generating: string;
     selector_ph: string;
     bits_label: string;

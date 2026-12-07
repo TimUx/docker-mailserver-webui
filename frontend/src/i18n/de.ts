@@ -148,6 +148,7 @@ export const de: Translations = {
     desc: 'DKIM-Schlüsselpaare für Ihre Domains generieren und verwalten. Schlüssel werden im rspamd-Container erstellt und der DNS-TXT-Eintrag hier gespeichert.',
     generate: '🔑 DKIM-Schlüssel generieren',
     regenerate: '🔄 Neu generieren',
+    view_key: '👁 Schlüssel anzeigen',
     generating: '…Generiere',
     selector_ph: 'Selektor (z.B. dkim, mail)',
     bits_label: 'Schlüsselgröße (Bit)',

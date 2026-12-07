@@ -148,6 +148,7 @@ export const en: Translations = {
     desc: 'Generate and manage DKIM key pairs for your domains. Keys are created inside the rspamd container and the DNS TXT record value is stored here.',
     generate: '🔑 Generate DKIM Key',
     regenerate: '🔄 Regenerate',
+    view_key: '👁 View Key',
     generating: '…Generating',
     selector_ph: 'Selector (e.g. dkim, mail)',
     bits_label: 'Key size (bits)',

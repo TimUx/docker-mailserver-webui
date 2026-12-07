@@ -165,7 +165,7 @@ export function DkimPage() {
                   style={{ flexShrink: 0 }}
                   onClick={() => setState(d.domain, { expanded: !s.expanded })}
                 >
-                  {s.expanded ? '▲' : (hasKey ? t.dkim.regenerate : t.dkim.generate)}
+                  {s.expanded ? '▲' : (hasKey ? t.dkim.view_key : t.dkim.generate)}
                 </button>
               </div>
 

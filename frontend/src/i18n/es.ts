@@ -148,6 +148,7 @@ export const es: Translations = {
     desc: 'Genera y gestiona pares de claves DKIM para tus dominios. Las claves se crean dentro del contenedor rspamd y el valor del registro DNS TXT se almacena aquí.',
     generate: '🔑 Generar clave DKIM',
     regenerate: '🔄 Regenerar',
+    view_key: '👁 Ver clave',
     generating: '…Generando',
     selector_ph: 'Selector (ej. dkim, mail)',
     bits_label: 'Tamaño de clave (bits)',
