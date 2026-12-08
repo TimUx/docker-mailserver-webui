@@ -68,6 +68,8 @@ export type Translations = {
     too_many_attempts: string;
     network_error: string;
     server_error: string;
+    totp_code: string;
+    invalid_totp: string;
   };
   dashboard: {
     title: string;
@@ -314,6 +316,18 @@ export type Translations = {
     password_changed: string;
     failed_change_password: string;
     saving: string;
+    totp_tab: string;
+    totp_desc: string;
+    totp_setup: string;
+    totp_scan_qr: string;
+    totp_manual_key: string;
+    totp_verify: string;
+    totp_enabled: string;
+    totp_active: string;
+    totp_disable: string;
+    totp_disabled: string;
+    totp_setup_failed: string;
+    totp_invalid_code: string;
   };
   mail_queue: {
     title: string;

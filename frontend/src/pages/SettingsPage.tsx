@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, csrfHeaders } from '../api/client';
+import { api, csrfHeaders, extractDetail } from '../api/client';
 import { useAuth } from '../contexts/auth';
+import { useToast } from '../components/Toast';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
 
@@ -27,7 +28,7 @@ const LABELS: Record<string, string> = {
 const PASSWORD_FIELDS = new Set(['rspamd_controller_password']);
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
-type SettingsTab = 'app' | 'email' | 'password';
+type SettingsTab = 'app' | 'email' | 'password' | 'totp';
 
 // ── DMS env types ──────────────────────────────────────────────────────────
 type DmsEnvField = {
@@ -48,7 +49,13 @@ export function SettingsPage() {
   const [pwState, setPwState] = useState<SaveState>('idle');
   const [pwError, setPwError] = useState('');
   const [showPwFields, setShowPwFields] = useState<Record<string, boolean>>({});
+  const [totpSetup, setTotpSetup] = useState<{ secret: string; qr_code: string } | null>(null);
+  const [totpCode, setTotpCode] = useState('');
+  const [totpVerifying, setTotpVerifying] = useState(false);
   const csrf = useAuth((s) => s.csrfToken);
+  const user = useAuth((s) => s.user);
+  const setAuth = useAuth((s) => s.setAuth);
+  const toast = useToast((s) => s.add);
   const { t } = useTranslation();
 
   // DMS env state
@@ -123,10 +130,46 @@ export function SettingsPage() {
     return acc;
   }, {});
 
+  const setupTotp = async () => {
+    try {
+      const { data } = await api.post('/auth/totp/setup', {}, { headers: csrfHeaders(csrf) });
+      setTotpSetup(data);
+      setTotpCode('');
+    } catch (e: any) {
+      toast(extractDetail(e, t.settings.totp_setup_failed));
+    }
+  };
+
+  const verifyTotp = async () => {
+    setTotpVerifying(true);
+    try {
+      await api.post('/auth/totp/verify', { code: totpCode }, { headers: csrfHeaders(csrf) });
+      toast(t.settings.totp_enabled);
+      setTotpSetup(null);
+      setTotpCode('');
+      if (user && csrf) setAuth({ ...user, totp_enabled: true }, csrf);
+    } catch (e: any) {
+      toast(extractDetail(e, t.settings.totp_invalid_code));
+    } finally {
+      setTotpVerifying(false);
+    }
+  };
+
+  const disableTotp = async () => {
+    try {
+      await api.post('/auth/totp/disable', {}, { headers: csrfHeaders(csrf) });
+      toast(t.settings.totp_disabled);
+      if (user && csrf) setAuth({ ...user, totp_enabled: false }, csrf);
+    } catch (e: any) {
+      toast(extractDetail(e, t.common.save_failed));
+    }
+  };
+
   const TABS: { key: SettingsTab; label: string }[] = [
     { key: 'app', label: t.settings.app_tab },
     { key: 'email', label: t.settings.email_tab },
     { key: 'password', label: t.settings.password_tab },
+    { key: 'totp', label: t.settings.totp_tab },
   ];
 
   return (
@@ -289,6 +332,49 @@ export function SettingsPage() {
               {pwState === 'error' && <span style={{ color: 'var(--color-warn, #f59e0b)' }}>✘ {pwError}</span>}
             </div>
           </div>
+        </>
+      )}
+
+      {/* ── Two-Factor Authentication (TOTP) ────────────────────────────── */}
+      {activeTab === 'totp' && (
+        <>
+          <p style={{ fontSize: '.9rem', opacity: .8 }}>{t.settings.totp_desc}</p>
+          {user?.totp_enabled ? (
+            <div>
+              <p style={{ color: 'var(--color-ok, #22c55e)', fontWeight: 600, marginBottom: '1rem' }}>
+                ✅ {t.settings.totp_active}
+              </p>
+              <button onClick={disableTotp} style={{ background: '#ef4444', color: '#fff' }}>
+                {t.settings.totp_disable}
+              </button>
+            </div>
+          ) : totpSetup ? (
+            <div style={{ maxWidth: '360px' }}>
+              <p style={{ fontSize: '.9rem', marginBottom: '.75rem' }}>{t.settings.totp_scan_qr}</p>
+              <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                <img src={totpSetup.qr_code} alt="TOTP QR Code" style={{ maxWidth: '200px', borderRadius: '.5rem' }} />
+              </div>
+              <p style={{ fontSize: '.8rem', opacity: .7, wordBreak: 'break-all', marginBottom: '1rem', fontFamily: 'monospace' }}>
+                {t.settings.totp_manual_key}: {totpSetup.secret}
+              </p>
+              <div className="row" style={{ gap: '.5rem' }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="000000"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  style={{ flex: 1 }}
+                />
+                <button onClick={verifyTotp} disabled={totpVerifying || totpCode.length !== 6}>
+                  {totpVerifying ? t.common.loading : t.settings.totp_verify}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button onClick={setupTotp}>{t.settings.totp_setup}</button>
+          )}
         </>
       )}
     </div>

@@ -58,6 +58,14 @@ def _run_migrations() -> None:
             with engine.connect() as conn:
                 conn.execute(text("ALTER TABLE imapsync_jobs ADD COLUMN mirror BOOLEAN NOT NULL DEFAULT 0"))
                 conn.commit()
+    if "users" in inspector.get_table_names():
+        existing_columns = {col["name"] for col in inspector.get_columns("users")}
+        with engine.connect() as conn:
+            if "totp_secret" not in existing_columns:
+                conn.execute(text("ALTER TABLE users ADD COLUMN totp_secret VARCHAR(64)"))
+            if "totp_enabled" not in existing_columns:
+                conn.execute(text("ALTER TABLE users ADD COLUMN totp_enabled BOOLEAN NOT NULL DEFAULT 0"))
+            conn.commit()
 
 
 @asynccontextmanager

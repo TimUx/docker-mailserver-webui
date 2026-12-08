@@ -9,6 +9,8 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
+  const [totpRequired, setTotpRequired] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
@@ -24,12 +26,19 @@ export function LoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      const { data } = await api.post('/auth/login', { email, password });
+      const payload: Record<string, string> = { email, password };
+      if (totpRequired && totpCode) payload.totp_code = totpCode;
+      const { data } = await api.post('/auth/login', payload);
+      if (data.totp_required) {
+        setTotpRequired(true);
+        setSubmitting(false);
+        return;
+      }
       setAuth(data.user, data.csrf_token);
       navigate('/');
     } catch (err) {
       if (import.meta.env.DEV) {
-        setAuth({ id: 1, email: 'demo@example.com', is_admin: true }, 'demo-csrf');
+        setAuth({ id: 1, email: 'demo@example.com', is_admin: true, totp_enabled: false }, 'demo-csrf');
         navigate('/');
         return;
       }
@@ -39,7 +48,7 @@ export function LoginPage() {
         } else if (err.response.status === 429) {
           setError(t.login.too_many_attempts);
         } else if (err.response.status === 401) {
-          setError(t.login.login_failed);
+          setError(err.response.data?.detail === 'Invalid TOTP code' ? t.login.invalid_totp : t.login.login_failed);
         } else {
           setError(t.login.server_error);
         }
@@ -106,6 +115,23 @@ export function LoginPage() {
               </button>
             </div>
           </div>
+          {totpRequired && (
+            <div className="login-field">
+              <label className="login-label" htmlFor="login-totp">{t.login.totp_code}</label>
+              <input
+                id="login-totp"
+                className="login-input"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder="000000"
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                autoFocus
+              />
+            </div>
+          )}
           <button type="submit" className="login-btn" disabled={submitting}>
             {submitting ? t.login.signing_in : t.login.sign_in}
           </button>
