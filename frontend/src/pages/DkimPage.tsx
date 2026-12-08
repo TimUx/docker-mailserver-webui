@@ -47,7 +47,12 @@ export function DkimPage() {
       setDomains(domainList);
       const keys: DkimKey[] = dkimRes.data.keys;
       const map: Record<string, DkimKey> = {};
-      for (const k of keys) map[k.domain] = k;
+      for (const k of keys) {
+        const prev = map[k.domain];
+        if (!prev || (k.created_at && (!prev.created_at || k.created_at > prev.created_at))) {
+          map[k.domain] = k;
+        }
+      }
       setDkimMap(map);
       setStates((prev) => {
         const next: Record<string, DkimState> = {};

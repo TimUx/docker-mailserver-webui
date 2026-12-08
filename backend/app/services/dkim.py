@@ -300,12 +300,16 @@ class DkimService:
                     discovered.append({"domain": domain, "selector": selector, "dns_record": dns_record})
 
         # OpenDKIM legacy: opendkim/keys/{domain}/{selector}.private
+        # Skip domains that already have an rspamd key (rspamd takes precedence).
+        rspamd_domains = {d["domain"] for d in discovered}
         opendkim_dir = config_root / "opendkim" / "keys"
         if opendkim_dir.is_dir():
             for domain_dir in opendkim_dir.iterdir():
                 if not domain_dir.is_dir():
                     continue
                 domain = domain_dir.name.lower()
+                if domain in rspamd_domains:
+                    continue
                 for key_file in domain_dir.iterdir():
                     if not key_file.is_file() or not key_file.name.endswith(".private"):
                         continue
