@@ -323,6 +323,21 @@ class DkimService:
 
         return discovered
 
+    @staticmethod
+    def read_signing_conf() -> dict[str, dict[str, str]]:
+        """Read dkim_signing.conf and return active selectors per domain."""
+        conf_path = Path(settings.dms_config_mount_path) / "rspamd" / "override.d" / "dkim_signing.conf"
+        result: dict[str, dict[str, str]] = {}
+        if not conf_path.is_file():
+            return result
+        content = conf_path.read_text()
+        for m in re.finditer(
+            r'(\S+)\s*\{\s*path\s*=\s*"([^"]+)";\s*selector\s*=\s*"([^"]+)";\s*\}',
+            content,
+        ):
+            result[m.group(1)] = {"selector": m.group(3), "path": m.group(2)}
+        return result
+
     def keygen_command(self, domain: str, selector: str, bits: int = 2048) -> str:
         """Shell command a user can run by hand, matching the current layout."""
         domain, selector = validate_names(domain, selector)

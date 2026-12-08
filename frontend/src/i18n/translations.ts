@@ -168,6 +168,7 @@ export type Translations = {
     scanning: string;
     scan_imported: (count: number) => string;
     delete_confirm: (domain: string) => string;
+    active_selector: string;
   };
   imapsync: {
     title: string;

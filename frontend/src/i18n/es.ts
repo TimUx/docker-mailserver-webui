@@ -170,6 +170,7 @@ export const es: Translations = {
     scanning: '…Escaneando',
     scan_imported: (count) => count === 0 ? 'Sin cambios' : `${count} clave(s) sincronizada(s)`,
     delete_confirm: (domain) => `¿Eliminar la clave DKIM de ${domain}?`,
+    active_selector: 'Selector de firma activo',
   },
   imapsync: {
     title: '📬 IMAPSync',

@@ -7,6 +7,7 @@ import { useRefreshListener } from '../hooks/useRefreshListener';
 
 type Domain = { domain: string; description: string; managed: boolean };
 type DkimKey = { domain: string; selector: string; dns_record: string; created_at: string | null };
+type ActiveSelector = { selector: string; path: string };
 
 type DkimState = {
   key: DkimKey | null;
@@ -20,6 +21,7 @@ type DkimState = {
 export function DkimPage() {
   const [domains, setDomains] = useState<Domain[]>([]);
   const [dkimMap, setDkimMap] = useState<Record<string, DkimKey>>({});
+  const [activeSelectors, setActiveSelectors] = useState<Record<string, ActiveSelector>>({});
   const [states, setStates] = useState<Record<string, DkimState>>({});
   const [loadError, setLoadError] = useState('');
   const [scanning, setScanning] = useState(false);
@@ -54,6 +56,7 @@ export function DkimPage() {
         }
       }
       setDkimMap(map);
+      setActiveSelectors(dkimRes.data.active_selectors ?? {});
       setStates((prev) => {
         const next: Record<string, DkimState> = {};
         for (const d of domainList) {
@@ -145,6 +148,7 @@ export function DkimPage() {
           const s = states[d.domain];
           if (!s) return null;
           const hasKey = !!s.key;
+          const active = activeSelectors[d.domain];
           return (
             <div key={d.domain} className="panel" style={{ padding: '.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem', flexWrap: 'wrap' }}>
@@ -159,6 +163,19 @@ export function DkimPage() {
                 }}>
                   {hasKey ? t.dkim.configured : t.dkim.not_configured}
                 </span>
+                {active && (
+                  <span style={{
+                    fontSize: '.75rem',
+                    padding: '.1rem .5rem',
+                    borderRadius: '.3rem',
+                    background: 'rgba(99,102,241,.15)',
+                    color: '#6366f1',
+                    whiteSpace: 'nowrap',
+                  }}
+                  title={t.dkim.active_selector}>
+                    ✍️ {active.selector}
+                  </span>
+                )}
                 {hasKey && (
                   <button
                     style={{ flexShrink: 0, color: '#ef4444' }}

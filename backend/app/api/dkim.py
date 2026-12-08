@@ -14,6 +14,10 @@ service = DkimService()
 @router.get("")
 def list_keys(db: Session = Depends(get_db), _=Depends(get_current_user)):
     keys = db.query(DkimKey).order_by(DkimKey.domain, DkimKey.selector).all()
+    try:
+        active = service.read_signing_conf()
+    except Exception:
+        active = {}
     return {
         "keys": [
             {
@@ -23,7 +27,8 @@ def list_keys(db: Session = Depends(get_db), _=Depends(get_current_user)):
                 "created_at": k.created_at.isoformat() if k.created_at else None,
             }
             for k in keys
-        ]
+        ],
+        "active_selectors": active,
     }
 
 
@@ -50,6 +55,10 @@ def scan_keys(db: Session = Depends(get_db), _=Depends(get_current_user)):
     if imported or updated:
         db.commit()
     keys = db.query(DkimKey).order_by(DkimKey.domain, DkimKey.selector).all()
+    try:
+        active = service.read_signing_conf()
+    except Exception:
+        active = {}
     return {
         "imported": imported,
         "updated": updated,
@@ -62,6 +71,7 @@ def scan_keys(db: Session = Depends(get_db), _=Depends(get_current_user)):
             }
             for k in keys
         ],
+        "active_selectors": active,
     }
 
 
