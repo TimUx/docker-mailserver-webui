@@ -2,10 +2,10 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 
-from app.api.auth import require_admin
+from app.api.deps import csrf_protect, get_current_user
 from app.services.backup import create_backup, restore_backup
 
-router = APIRouter(prefix="/backup", tags=["backup"], dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/backup", tags=["backup"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("/download")
@@ -21,7 +21,7 @@ async def download_backup():
     )
 
 
-@router.post("/restore")
+@router.post("/restore", dependencies=[Depends(csrf_protect)])
 async def upload_restore(file: UploadFile):
     if not file.filename or not file.filename.endswith((".tar.gz", ".tgz")):
         raise HTTPException(status_code=400, detail="Upload a .tar.gz file")
