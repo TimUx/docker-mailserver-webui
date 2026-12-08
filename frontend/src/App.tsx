@@ -8,6 +8,7 @@ import { AliasesPage } from './pages/AliasesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DkimPage } from './pages/DkimPage';
 import { DnsWizardPage } from './pages/DnsWizardPage';
+import { Fail2BanPage } from './pages/Fail2BanPage';
 import { DomainsPage } from './pages/DomainsPage';
 import { ImapSyncPage } from './pages/ImapSyncPage';
 import { LoginPage } from './pages/LoginPage';
@@ -60,6 +61,7 @@ export function App() {
         <Route path="dns-wizard" element={<DnsWizardPage />} />
         <Route path="mail-profile" element={<MailProfilePage />} />
         <Route path="observability" element={<ObservabilityPage />} />
+        <Route path="fail2ban" element={<Fail2BanPage />} />
         <Route path="logs" element={<LogsPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>

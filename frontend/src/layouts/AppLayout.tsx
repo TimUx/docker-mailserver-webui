@@ -44,6 +44,7 @@ export function AppLayout() {
     ['/dns-wizard', '🧭', t.nav.dns_wizard],
     ['/mail-profile', '📱', t.nav.mail_profiles],
     ['/observability', '📈', t.nav.observability],
+    ['/fail2ban', '🛡️', t.nav.fail2ban],
     ['/imapsync', '📬', t.nav.imapsync],
     ['/logs', '🧾', t.nav.logs],
     ['/settings', '⚙️', t.nav.settings],

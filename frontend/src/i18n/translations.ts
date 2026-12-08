@@ -37,6 +37,7 @@ export type Translations = {
     dns_wizard: string;
     mail_profiles: string;
     observability: string;
+    fail2ban: string;
     imapsync: string;
     logs: string;
     settings: string;
@@ -309,6 +310,29 @@ export type Translations = {
     password_changed: string;
     failed_change_password: string;
     saving: string;
+  };
+  fail2ban: {
+    title: string;
+    desc: string;
+    jail: string;
+    banned_ips: string;
+    no_bans: string;
+    currently_banned: string;
+    total_banned: string;
+    currently_failed: string;
+    total_failed: string;
+    bantime: string;
+    maxretry: string;
+    findtime: string;
+    ignored_ips: string;
+    unban: string;
+    unban_confirm: (ip: string, jail: string) => string;
+    unban_all: string;
+    unban_all_confirm: string;
+    unbanned: string;
+    failed_unban: string;
+    failed_load: string;
+    no_jails: string;
   };
   stack_services: {
     title: string;
