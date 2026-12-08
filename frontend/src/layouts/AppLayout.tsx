@@ -45,7 +45,8 @@ export function AppLayout() {
     ['/mail-profile', '📱', t.nav.mail_profiles],
     ['/observability', '📈', t.nav.observability],
     ['/fail2ban', '🛡️', t.nav.fail2ban],
-    ['/imapsync', '📬', t.nav.imapsync],
+    ['/queue', '📬', t.nav.mail_queue],
+    ['/imapsync', '🔄', t.nav.imapsync],
     ['/logs', '🧾', t.nav.logs],
     ['/settings', '⚙️', t.nav.settings],
   ];

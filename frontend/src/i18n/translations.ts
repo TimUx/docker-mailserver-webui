@@ -38,6 +38,7 @@ export type Translations = {
     mail_profiles: string;
     observability: string;
     fail2ban: string;
+    mail_queue: string;
     imapsync: string;
     logs: string;
     settings: string;
@@ -310,6 +311,35 @@ export type Translations = {
     password_changed: string;
     failed_change_password: string;
     saving: string;
+  };
+  mail_queue: {
+    title: string;
+    desc: string;
+    empty: string;
+    messages: (n: number) => string;
+    queue_id: string;
+    size: string;
+    date: string;
+    sender: string;
+    recipients: string;
+    reason: string;
+    status_active: string;
+    status_hold: string;
+    status_deferred: string;
+    flush: string;
+    flush_confirm: string;
+    flushed: string;
+    delete_msg: string;
+    delete_confirm: (id: string) => string;
+    delete_all: string;
+    delete_all_confirm: string;
+    deleted: string;
+    hold: string;
+    release: string;
+    held: string;
+    released: string;
+    failed_load: string;
+    failed_action: string;
   };
   fail2ban: {
     title: string;
