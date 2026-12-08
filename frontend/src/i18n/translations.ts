@@ -40,6 +40,7 @@ export type Translations = {
     fail2ban: string;
     mail_queue: string;
     imapsync: string;
+    backup: string;
     logs: string;
     settings: string;
   };
@@ -365,6 +366,22 @@ export type Translations = {
     failed_unban: string;
     failed_load: string;
     no_jails: string;
+  };
+  backup: {
+    title: string;
+    desc: string;
+    download_title: string;
+    download_desc: string;
+    download_btn: string;
+    download_started: string;
+    failed_download: string;
+    restore_title: string;
+    restore_desc: string;
+    restore_btn: string;
+    restore_success: string;
+    failed_restore: string;
+    results: string;
+    file_col: string;
   };
   stack_services: {
     title: string;

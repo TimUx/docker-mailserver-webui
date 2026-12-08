@@ -8,6 +8,7 @@ import { AliasesPage } from './pages/AliasesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DkimPage } from './pages/DkimPage';
 import { DnsWizardPage } from './pages/DnsWizardPage';
+import { BackupPage } from './pages/BackupPage';
 import { Fail2BanPage } from './pages/Fail2BanPage';
 import { MailQueuePage } from './pages/MailQueuePage';
 import { DomainsPage } from './pages/DomainsPage';
@@ -64,6 +65,7 @@ export function App() {
         <Route path="observability" element={<ObservabilityPage />} />
         <Route path="fail2ban" element={<Fail2BanPage />} />
         <Route path="queue" element={<MailQueuePage />} />
+        <Route path="backup" element={<BackupPage />} />
         <Route path="logs" element={<LogsPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>

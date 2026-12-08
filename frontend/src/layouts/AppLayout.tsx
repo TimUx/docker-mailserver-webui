@@ -47,6 +47,7 @@ export function AppLayout() {
     ['/fail2ban', '🛡️', t.nav.fail2ban],
     ['/queue', '📬', t.nav.mail_queue],
     ['/imapsync', '🔄', t.nav.imapsync],
+    ['/backup', '💾', t.nav.backup],
     ['/logs', '🧾', t.nav.logs],
     ['/settings', '⚙️', t.nav.settings],
   ];
