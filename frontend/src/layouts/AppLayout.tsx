@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { api, csrfHeaders } from '../api/client';
 import { useAuth } from '../contexts/auth';
 import { useTranslation, type Locale } from '../i18n';
+
+type VersionInfo = { current: string; latest: string | null; update_available: boolean; release_url: string | null };
 
 type Theme = 'dark' | 'light';
 
@@ -21,10 +23,17 @@ export function AppLayout() {
   const location = useLocation();
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [refreshing, setRefreshing] = useState(false);
+  const [versionInfo, setVersionInfo] = useState<VersionInfo | null>(null);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const csrf = useAuth((s) => s.csrfToken);
   const clear = useAuth((s) => s.clear);
   const { t, locale, setLocale } = useTranslation();
+
+  const checkVersion = useCallback(() => {
+    api.get('/version').then((r) => setVersionInfo(r.data)).catch(() => undefined);
+  }, []);
+
+  useEffect(() => { checkVersion(); }, [checkVersion]);
 
   const links = [
     ['/', '📊', t.nav.dashboard],
@@ -87,6 +96,26 @@ export function AppLayout() {
             {' '}{t.sidebar.refresh_label}
           </button>
           <button onClick={handleLogout}>{t.sidebar.logout}</button>
+          {versionInfo && (
+            <div style={{ fontSize: '.75rem', opacity: .7, textAlign: 'center', paddingTop: '.25rem', borderTop: '1px solid var(--border, rgba(255,255,255,.1))' }}>
+              <span>v{versionInfo.current}</span>
+              {versionInfo.update_available && versionInfo.release_url ? (
+                <a
+                  href={versionInfo.release_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ display: 'block', marginTop: '.25rem', color: '#22c55e', fontSize: '.7rem', textDecoration: 'none' }}
+                  title={`${t.sidebar.update_available}: v${versionInfo.latest}`}
+                >
+                  🆕 v{versionInfo.latest} — {t.sidebar.update_available}
+                </a>
+              ) : versionInfo.latest ? (
+                <span style={{ display: 'block', marginTop: '.15rem', fontSize: '.65rem', opacity: .6 }}>
+                  ✅ {t.sidebar.up_to_date}
+                </span>
+              ) : null}
+            </div>
+          )}
         </div>
       </aside>
       <main className="content">

@@ -51,6 +51,10 @@ export const de: Translations = {
     refresh_label: 'Aktualisieren',
     logout: '🚪 Abmelden',
     language: 'Sprache',
+    version: 'Version',
+    update_available: 'Update verfügbar',
+    up_to_date: 'Aktuell',
+    check_failed: 'Update-Prüfung fehlgeschlagen',
   },
   login: {
     heading: 'DMS WebUI',

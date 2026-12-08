@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 import json
@@ -16,6 +18,18 @@ router = APIRouter(tags=["monitoring"])
 service = DMSSetupService()
 stack = StackIntegrationService()
 _settings = get_settings()
+
+
+def _read_version() -> str:
+    for candidate in [Path(__file__).resolve().parent.parent.parent.parent / "VERSION", Path("/app/VERSION")]:
+        try:
+            return candidate.read_text().strip()
+        except FileNotFoundError:
+            continue
+    return "unknown"
+
+
+APP_VERSION = _read_version()
 
 
 @router.get("/dashboard")
@@ -138,3 +152,23 @@ def supervisorctl_status(_=Depends(get_current_user)):
 def doveadm_who(_=Depends(get_current_user)):
     """Return active IMAP/POP3 sessions via doveadm who."""
     return stack.get_doveadm_who()
+
+
+@router.get("/version")
+def version(_=Depends(get_current_user)):
+    result: dict = {"current": APP_VERSION, "latest": None, "update_available": False, "release_url": None}
+    try:
+        req = urllib.request.Request(
+            "https://api.github.com/repos/TimUx/docker-mailserver-webui/releases/latest",
+            headers={"Accept": "application/vnd.github.v3+json", "User-Agent": "dms-webui"},
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode())
+            latest = data.get("tag_name", "").lstrip("v")
+            result["latest"] = latest
+            result["release_url"] = data.get("html_url")
+            if latest and APP_VERSION != "unknown" and latest != APP_VERSION:
+                result["update_available"] = True
+    except Exception:
+        pass
+    return result

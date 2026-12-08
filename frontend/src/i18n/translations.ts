@@ -49,6 +49,10 @@ export type Translations = {
     refresh_label: string;
     logout: string;
     language: string;
+    version: string;
+    update_available: string;
+    up_to_date: string;
+    check_failed: string;
   };
   login: {
     heading: string;

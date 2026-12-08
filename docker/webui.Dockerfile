@@ -2,6 +2,7 @@ FROM node:20-alpine AS frontend-build
 WORKDIR /frontend
 COPY frontend/package.json frontend/tsconfig.json frontend/vite.config.ts frontend/index.html ./
 COPY frontend/src ./src
+COPY VERSION ../VERSION
 RUN npm install && npm run build
 
 FROM python:3.12-bookworm
@@ -21,6 +22,7 @@ COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/app ./app
+COPY VERSION ./VERSION
 COPY infra/nginx/default.conf.template /etc/nginx/conf.d/default.conf.template
 COPY infra/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY --from=frontend-build /frontend/dist /usr/share/nginx/html

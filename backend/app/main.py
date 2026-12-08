@@ -133,3 +133,5 @@ def health():
     except Exception:
         return {"status": "degraded", "db": "unreachable"}
     return {"status": "ok", "db": "connected"}
+
+
