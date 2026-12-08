@@ -159,7 +159,7 @@ def version(_=Depends(get_current_user)):
     result: dict = {"current": APP_VERSION, "latest": None, "update_available": False, "release_url": None}
     try:
         req = urllib.request.Request(
-            "https://api.github.com/repos/TimUx/docker-mailserver-webui/releases/latest",
+            "https://api.github.com/repos/SurMod/docker-mailserver-webui/releases/latest",
             headers={"Accept": "application/vnd.github.v3+json", "User-Agent": "dms-webui"},
         )
         with urllib.request.urlopen(req, timeout=5) as resp:
