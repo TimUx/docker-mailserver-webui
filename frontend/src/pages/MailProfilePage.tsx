@@ -14,12 +14,15 @@ type ClientInfo = {
   instructions?: string;
 };
 
+type ProtocolInfo = { host: string; port: number; security: string; username: string };
+
 type ProfileResult = {
   domain: string;
   hostname: string;
-  imap: { host: string; port: number; security: string; username: string };
-  pop3: { host: string; port: number; security: string; username: string };
-  smtp: { host: string; port: number; security: string; username: string };
+  protocols_enabled: { imap: boolean; pop3: boolean };
+  imap?: ProtocolInfo;
+  pop3?: ProtocolInfo;
+  smtp: ProtocolInfo;
   clients: Record<string, ClientInfo>;
 };
 
@@ -144,8 +147,8 @@ export function MailProfilePage() {
               </tr>
             </thead>
             <tbody>
-              {serverRow(t.mail_profiles.imap_receive, result.imap)}
-              {serverRow(t.mail_profiles.pop3_receive, result.pop3)}
+              {result.imap && serverRow(t.mail_profiles.imap_receive, result.imap)}
+              {result.pop3 && serverRow(t.mail_profiles.pop3_receive, result.pop3)}
               {serverRow(t.mail_profiles.smtp_send, result.smtp)}
             </tbody>
           </table>

@@ -105,6 +105,7 @@ export type Translations = {
     failed_create: string;
     failed_delete: string;
     failed_save: string;
+    download_profile: string;
   };
   aliases: {
     title: string;

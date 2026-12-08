@@ -107,6 +107,7 @@ export const en: Translations = {
     failed_create: 'Failed to create account',
     failed_delete: 'Failed to delete account',
     failed_save: 'Failed to save',
+    download_profile: 'Download mail profile',
   },
   aliases: {
     title: '🔀 Aliases',

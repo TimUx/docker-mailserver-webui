@@ -2,8 +2,11 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 
 from app.api.deps import get_current_user
+from app.core.config import get_settings
+from app.services.dms_env import read_mailserver_env
 
 router = APIRouter(prefix="/mail-profile", tags=["mail-profile"])
+settings = get_settings()
 
 _THUNDERBIRD_AUTOCONFIG = """\
 <?xml version="1.0" encoding="UTF-8"?>
@@ -106,61 +109,91 @@ _IOS_MOBILECONFIG = """\
 """
 
 
-def _generic_settings(domain: str, hostname: str) -> dict:
+def _read_enabled_protocols() -> dict:
+    """Read mailserver.env to determine which protocols are enabled."""
+    env = read_mailserver_env(settings.mailserver_env_path)
     return {
+        "imap": env.get("ENABLE_IMAP", "1") == "1",
+        "pop3": env.get("ENABLE_POP3", "0") == "1",
+    }
+
+
+def _generic_settings(domain: str, hostname: str, email: str = "") -> dict:
+    username = email or f"user@{domain}"
+    protocols = _read_enabled_protocols()
+
+    result: dict = {
         "domain": domain,
         "hostname": hostname,
-        "imap": {"host": hostname, "port": 993, "security": "SSL/TLS", "username": f"user@{domain}"},
-        "pop3": {"host": hostname, "port": 995, "security": "SSL/TLS", "username": f"user@{domain}"},
-        "smtp": {"host": hostname, "port": 465, "security": "SSL/TLS", "username": f"user@{domain}"},
-        "clients": {
-            "thunderbird": {
-                "name": "Mozilla Thunderbird",
-                "autoconfig_url": f"https://autoconfig.{domain}/mail/config-v1.1.xml",
-                "instructions": "Thunderbird discovers settings automatically when you enter your email address.",
-            },
-            "outlook": {
-                "name": "Microsoft Outlook",
-                "protocol": "IMAP",
-                "incoming": f"Server: {hostname}, Port: 993, SSL",
-                "outgoing": f"Server: {hostname}, Port: 465, SSL/TLS",
-            },
-            "android": {
-                "name": "Android Mail / Gmail app",
-                "protocol": "IMAP",
-                "incoming": f"Server: {hostname}, Port: 993, SSL",
-                "outgoing": f"Server: {hostname}, Port: 465, SSL/TLS",
-                "note": "Use your full email address as username.",
-            },
-            "ios": {
-                "name": "Apple Mail (iOS/macOS)",
-                "protocol": "IMAP",
-                "incoming": f"Server: {hostname}, Port: 993, SSL",
-                "outgoing": f"Server: {hostname}, Port: 465, SSL/TLS",
-                "mobileconfig_url": f"/api/mail-profile/{domain}/ios.mobileconfig",
-            },
+        "protocols_enabled": protocols,
+        "smtp": {"host": hostname, "port": 465, "security": "SSL/TLS", "username": username},
+        "clients": {},
+    }
+
+    if protocols["imap"]:
+        result["imap"] = {"host": hostname, "port": 993, "security": "SSL/TLS", "username": username}
+    if protocols["pop3"]:
+        result["pop3"] = {"host": hostname, "port": 995, "security": "SSL/TLS", "username": username}
+
+    incoming_proto = "IMAP" if protocols["imap"] else ("POP3" if protocols["pop3"] else None)
+    incoming_port = 993 if protocols["imap"] else 995
+    incoming_str = f"Server: {hostname}, Port: {incoming_port}, SSL" if incoming_proto else None
+
+    result["clients"] = {
+        "thunderbird": {
+            "name": "Mozilla Thunderbird",
+            "autoconfig_url": f"https://autoconfig.{domain}/mail/config-v1.1.xml",
+            "instructions": "Thunderbird discovers settings automatically when you enter your email address.",
+        },
+        "outlook": {
+            "name": "Microsoft Outlook",
+            "protocol": incoming_proto or "IMAP",
+            "incoming": incoming_str or f"Server: {hostname}, Port: 993, SSL",
+            "outgoing": f"Server: {hostname}, Port: 465, SSL/TLS",
+        },
+        "android": {
+            "name": "Android Mail / Gmail app",
+            "protocol": incoming_proto or "IMAP",
+            "incoming": incoming_str or f"Server: {hostname}, Port: 993, SSL",
+            "outgoing": f"Server: {hostname}, Port: 465, SSL/TLS",
+            "note": f"Username: {username}",
+        },
+        "ios": {
+            "name": "Apple Mail (iOS/macOS)",
+            "protocol": incoming_proto or "IMAP",
+            "incoming": incoming_str or f"Server: {hostname}, Port: 993, SSL",
+            "outgoing": f"Server: {hostname}, Port: 465, SSL/TLS",
+            "mobileconfig_url": f"/api/mail-profile/{domain}/ios.mobileconfig" + (f"?email={email}" if email else ""),
         },
     }
+    return result
 
 
 @router.get("/{domain}")
 def mail_profile(
     domain: str,
     hostname: str = "",
+    email: str = "",
     _=Depends(get_current_user),
 ):
     effective_hostname = hostname or f"mail.{domain}"
-    return _generic_settings(domain, effective_hostname)
+    return _generic_settings(domain, effective_hostname, email)
 
 
 @router.get("/{domain}/autoconfig.xml", response_class=Response)
 def thunderbird_autoconfig(
     domain: str,
     hostname: str = "",
+    email: str = "",
     _=Depends(get_current_user),
 ):
     effective_hostname = hostname or f"mail.{domain}"
+    protocols = _read_enabled_protocols()
     xml = _THUNDERBIRD_AUTOCONFIG.format(domain=domain, hostname=effective_hostname)
+    if not protocols["pop3"]:
+        # Remove POP3 section if disabled
+        import re
+        xml = re.sub(r'\s*<incomingServer type="pop3">.*?</incomingServer>', '', xml, flags=re.DOTALL)
     return Response(content=xml, media_type="application/xml")
 
 
@@ -168,10 +201,12 @@ def thunderbird_autoconfig(
 def ios_mobileconfig(
     domain: str,
     hostname: str = "",
+    email: str = "",
     _=Depends(get_current_user),
 ):
     import uuid
     effective_hostname = hostname or f"mail.{domain}"
+    effective_email = email or f"user@{domain}"
     domain_nodot = domain.replace(".", "")
     profile_xml = _IOS_MOBILECONFIG.format(
         domain=domain,
@@ -180,8 +215,12 @@ def ios_mobileconfig(
         uuid=str(uuid.uuid4()),
         profile_uuid=str(uuid.uuid4()),
     )
+    # Replace generic user@domain with actual email if provided
+    if email:
+        profile_xml = profile_xml.replace(f"user@{domain}", effective_email)
+    filename = f"{effective_email}-mail.mobileconfig" if email else f"{domain}-mail.mobileconfig"
     return Response(
         content=profile_xml,
         media_type="application/x-apple-aspen-config",
-        headers={"Content-Disposition": f'attachment; filename="{domain}-mail.mobileconfig"'},
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )

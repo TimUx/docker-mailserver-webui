@@ -107,6 +107,7 @@ export const es: Translations = {
     failed_create: 'Error al crear la cuenta',
     failed_delete: 'Error al eliminar la cuenta',
     failed_save: 'Error al guardar',
+    download_profile: 'Descargar perfil de correo',
   },
   aliases: {
     title: '🔀 Alias',

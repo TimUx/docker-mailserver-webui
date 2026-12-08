@@ -107,6 +107,7 @@ export const de: Translations = {
     failed_create: 'Konto konnte nicht erstellt werden',
     failed_delete: 'Konto konnte nicht gelöscht werden',
     failed_save: 'Speichern fehlgeschlagen',
+    download_profile: 'E-Mail-Profil herunterladen',
   },
   aliases: {
     title: '🔀 Aliase',
