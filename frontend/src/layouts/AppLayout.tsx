@@ -109,9 +109,16 @@ export function AppLayout() {
           <button className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close">✕</button>
         </div>
         <div className="sidebar-controls">
-          <button className="sidebar-ctrl-btn" onClick={() => { const langs: Locale[] = ['en', 'de', 'es']; setLocale(langs[(langs.indexOf(locale) + 1) % langs.length]); }} title={t.sidebar.language}>
-            {locale === 'en' ? '🇬🇧' : locale === 'de' ? '🇩🇪' : '🇪🇸'}
-          </button>
+          <select
+            className="lang-select"
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as Locale)}
+            aria-label={t.sidebar.language}
+          >
+            <option value="en">🇬🇧 EN</option>
+            <option value="de">🇩🇪 DE</option>
+            <option value="es">🇪🇸 ES</option>
+          </select>
           <button className="sidebar-ctrl-btn" onClick={() => setTheme((previous) => toggleTheme(previous))} title={theme === 'dark' ? t.sidebar.dark : t.sidebar.light}>
             {theme === 'dark' ? '🌙' : '☀️'}
           </button>
