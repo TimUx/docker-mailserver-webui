@@ -3,7 +3,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../api/client';
 import { useAuth } from '../contexts/auth';
-import { useTranslation } from '../i18n';
+import { useTranslation, type Locale } from '../i18n';
+
+const FLAG_LABELS: Record<Locale, string> = { en: '🇬🇧', de: '🇩🇪', es: '🇪🇸' };
+const LOCALES: Locale[] = ['en', 'de', 'es'];
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -16,7 +19,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const setAuth = useAuth((s) => s.setAuth);
   const user = useAuth((s) => s.user);
-  const { t } = useTranslation();
+  const { t, locale, setLocale } = useTranslation();
 
   // Already authenticated — go straight to the app.
   if (user) return <Navigate to="/" />;
@@ -62,6 +65,18 @@ export function LoginPage() {
 
   return (
     <div className="login-page">
+      <div className="login-lang-bar">
+        {LOCALES.map((l) => (
+          <button
+            key={l}
+            className={`login-lang-btn${locale === l ? ' active' : ''}`}
+            onClick={() => setLocale(l)}
+            aria-label={l.toUpperCase()}
+          >
+            {FLAG_LABELS[l]}
+          </button>
+        ))}
+      </div>
       <div className="login-card">
         <div className="login-header">
           <div className="login-logo">✉️</div>
