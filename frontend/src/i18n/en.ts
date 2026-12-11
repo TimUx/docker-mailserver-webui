@@ -47,7 +47,7 @@ export const en: Translations = {
     settings: 'Settings',
   },
   sidebar: {
-    title: '✉️ DMS WebUI',
+    title: 'DMS WebUI',
     dark: '🌙 Dark',
     light: '☀️ Light',
     refresh: '🔄 Refresh',

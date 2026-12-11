@@ -22,10 +22,13 @@ export const IconTag = ({ size }: P) => <svg {...s(size)}><path d="M20.59 13.41l
 // ── Service logos (filled, no stroke) ──
 
 export const LogoMailserver = ({ size = 28 }: P) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
-    <rect x="2" y="6" width="28" height="20" rx="3" fill="#3b82f6"/>
-    <path d="M2 9l14 9 14-9" stroke="#fff" strokeWidth="2" fill="none" strokeLinejoin="round"/>
-    <path d="M2 26l10-8M30 26l-10-8" stroke="#fff" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+  <svg width={size} height={size} viewBox="30 70 940 870" fill="none">
+    <polygon points="351,238 411,379 182,912 55,912" fill="#A6D9EA" stroke="#235E7A" strokeWidth="2" strokeLinejoin="round"/>
+    <polygon points="430,425 493,572 347,912 215,912" fill="#27A7CC" stroke="#0B4766" strokeWidth="2" strokeLinejoin="round"/>
+    <polygon points="326,95 426,95 641,599 541,599" fill="#87C9DF" stroke="#235E7A" strokeWidth="2" strokeLinejoin="round"/>
+    <polygon points="465,95 592,95 805,599 676,599" fill="#0073AB" stroke="#053854" strokeWidth="2" strokeLinejoin="round"/>
+    <polygon points="508,634 945,634 892,756 455,756" fill="#1A9AC4" stroke="#063F5C" strokeWidth="2" strokeLinejoin="round"/>
+    <polygon points="438,792 805,792 752,912 385,912" fill="#128DB9" stroke="#063F5C" strokeWidth="2" strokeLinejoin="round"/>
   </svg>
 );
 

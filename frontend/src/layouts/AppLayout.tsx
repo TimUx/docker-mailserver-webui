@@ -108,19 +108,21 @@ export function AppLayout() {
           </div>
           <button className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close">✕</button>
         </div>
-        <button className="theme-toggle" onClick={() => setTheme((previous) => toggleTheme(previous))}>
-          {theme === 'dark' ? t.sidebar.dark : t.sidebar.light}
-        </button>
-        <select
-          className="lang-select"
-          value={locale}
-          onChange={(e) => setLocale(e.target.value as Locale)}
-          aria-label={t.sidebar.language}
-        >
-          <option value="en">🇬🇧 English</option>
-          <option value="de">🇩🇪 Deutsch</option>
-          <option value="es">🇪🇸 Español</option>
-        </select>
+        <div className="sidebar-controls">
+          <select
+            className="lang-select"
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as Locale)}
+            aria-label={t.sidebar.language}
+          >
+            <option value="en">🇬🇧 EN</option>
+            <option value="de">🇩🇪 DE</option>
+            <option value="es">🇪🇸 ES</option>
+          </select>
+          <button className="theme-toggle" onClick={() => setTheme((previous) => toggleTheme(previous))} title={theme === 'dark' ? t.sidebar.dark : t.sidebar.light}>
+            {theme === 'dark' ? '🌙' : '☀️'}
+          </button>
+        </div>
         <nav className="sidebar-nav">
           {links.map(([to, icon, label]) => (
             <Link key={to as string} to={to as string} className={location.pathname === to ? 'active' : ''}>

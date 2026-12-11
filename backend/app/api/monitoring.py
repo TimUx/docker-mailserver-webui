@@ -168,7 +168,13 @@ def version(_=Depends(get_current_user)):
             result["latest"] = latest
             result["release_url"] = data.get("html_url")
             if latest and APP_VERSION != "unknown" and latest != APP_VERSION:
-                result["update_available"] = True
+                try:
+                    from packaging.version import Version
+                    result["update_available"] = Version(latest) > Version(APP_VERSION)
+                except Exception:
+                    lp = [int(x) for x in latest.split(".")]
+                    cp = [int(x) for x in APP_VERSION.split(".")]
+                    result["update_available"] = lp > cp
     except Exception:
         pass
     return result
