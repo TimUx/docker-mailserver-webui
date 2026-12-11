@@ -41,6 +41,7 @@ export type Translations = {
     relay: string;
     restrictions: string;
     mail_stats: string;
+    dovecot_master: string;
     mail_queue: string;
     imapsync: string;
     backup: string;
@@ -467,6 +468,25 @@ export type Translations = {
     top_recipient_domains: string;
     no_data: string;
     failed_load: string;
+  };
+  dovecot_master: {
+    title: string;
+    desc: string;
+    username: string;
+    add_user: string;
+    username_ph: string;
+    password_ph: string;
+    new_password_ph: string;
+    change_password: string;
+    no_users: string;
+    added: string;
+    updated: string;
+    deleted: string;
+    failed_load: string;
+    failed_add: string;
+    failed_update: string;
+    failed_delete: string;
+    delete_confirm: (user: string) => string;
   };
   backup: {
     title: string;
