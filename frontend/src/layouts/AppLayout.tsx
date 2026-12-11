@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { api, csrfHeaders } from '../api/client';
 import {
   IconDashboard, IconUsers, IconGlobe, IconForward, IconKey, IconCompass,
-  IconSmartphone, IconActivity, IconShield, IconRelay, IconInbox, IconSync, IconArchive,
+  IconSmartphone, IconActivity, IconShield, IconRelay, IconSlash, IconInbox, IconSync, IconArchive,
   IconFile, IconSettings, IconMail, IconRefresh, IconLogout,
 } from '../components/Icons';
 import { Logo } from '../components/Logo';
@@ -53,6 +53,7 @@ export function AppLayout() {
     ['/observability', <IconActivity size={16} />, t.nav.observability],
     ['/fail2ban', <IconShield size={16} />, t.nav.fail2ban],
     ['/relay', <IconRelay size={16} />, t.nav.relay],
+    ['/restrictions', <IconSlash size={16} />, t.nav.restrictions],
     ['/queue', <IconInbox size={16} />, t.nav.mail_queue],
     ['/imapsync', <IconSync size={16} />, t.nav.imapsync],
     ['/backup', <IconArchive size={16} />, t.nav.backup],

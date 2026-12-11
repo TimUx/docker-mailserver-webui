@@ -39,6 +39,7 @@ export type Translations = {
     observability: string;
     fail2ban: string;
     relay: string;
+    restrictions: string;
     mail_queue: string;
     imapsync: string;
     backup: string;
@@ -430,6 +431,24 @@ export type Translations = {
     delete_confirm: (domain: string) => string;
     exclude: string;
     exclude_confirm: (domain: string) => string;
+  };
+  restrictions: {
+    title: string;
+    desc: string;
+    send: string;
+    receive: string;
+    send_restricted: string;
+    receive_restricted: string;
+    no_restrictions: string;
+    add_restriction: string;
+    email_ph: string;
+    direction: string;
+    added: string;
+    removed: string;
+    failed_add: string;
+    failed_remove: string;
+    failed_load: string;
+    remove_confirm: (email: string, direction: string) => string;
   };
   backup: {
     title: string;
