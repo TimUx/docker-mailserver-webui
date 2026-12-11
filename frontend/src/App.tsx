@@ -12,6 +12,7 @@ import { BackupPage } from './pages/BackupPage';
 import { Fail2BanPage } from './pages/Fail2BanPage';
 import { RelayPage } from './pages/RelayPage';
 import { RestrictionsPage } from './pages/RestrictionsPage';
+import { MailStatsPage } from './pages/MailStatsPage';
 import { MailQueuePage } from './pages/MailQueuePage';
 import { DomainsPage } from './pages/DomainsPage';
 import { ImapSyncPage } from './pages/ImapSyncPage';
@@ -68,6 +69,7 @@ export function App() {
         <Route path="fail2ban" element={<Fail2BanPage />} />
         <Route path="relay" element={<RelayPage />} />
         <Route path="restrictions" element={<RestrictionsPage />} />
+        <Route path="mail-stats" element={<MailStatsPage />} />
         <Route path="queue" element={<MailQueuePage />} />
         <Route path="backup" element={<BackupPage />} />
         <Route path="logs" element={<LogsPage />} />

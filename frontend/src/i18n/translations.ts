@@ -40,6 +40,7 @@ export type Translations = {
     fail2ban: string;
     relay: string;
     restrictions: string;
+    mail_stats: string;
     mail_queue: string;
     imapsync: string;
     backup: string;
@@ -449,6 +450,23 @@ export type Translations = {
     failed_remove: string;
     failed_load: string;
     remove_confirm: (email: string, direction: string) => string;
+  };
+  mail_stats: {
+    title: string;
+    desc: string;
+    sent: string;
+    received: string;
+    rejected: string;
+    bounced: string;
+    deferred: string;
+    total_volume: string;
+    daily_traffic: string;
+    top_senders: string;
+    top_recipients: string;
+    top_sender_domains: string;
+    top_recipient_domains: string;
+    no_data: string;
+    failed_load: string;
   };
   backup: {
     title: string;
