@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from app.api.deps import require_admin
+from app.api.deps import get_current_user
 from app.services.dovecot_master import list_master_users, add_master_user, update_master_user, delete_master_user
 
-router = APIRouter(tags=["dovecot-master"], dependencies=[Depends(require_admin)])
+router = APIRouter(tags=["dovecot-master"])
 
 
 class MasterUserPayload(BaseModel):
@@ -17,7 +17,7 @@ class MasterUserDelete(BaseModel):
 
 
 @router.get("/dovecot-master")
-def get_master_users():
+def get_master_users(_=Depends(get_current_user)):
     try:
         return {"users": list_master_users()}
     except RuntimeError as exc:
@@ -25,7 +25,7 @@ def get_master_users():
 
 
 @router.post("/dovecot-master")
-def create_master_user(payload: MasterUserPayload):
+def create_master_user(payload: MasterUserPayload, _=Depends(get_current_user)):
     try:
         add_master_user(payload.username, payload.password)
         return {"status": "ok"}
@@ -34,7 +34,7 @@ def create_master_user(payload: MasterUserPayload):
 
 
 @router.put("/dovecot-master")
-def change_master_password(payload: MasterUserPayload):
+def change_master_password(payload: MasterUserPayload, _=Depends(get_current_user)):
     try:
         update_master_user(payload.username, payload.password)
         return {"status": "ok"}
@@ -43,7 +43,7 @@ def change_master_password(payload: MasterUserPayload):
 
 
 @router.delete("/dovecot-master")
-def remove_master_user(payload: MasterUserDelete):
+def remove_master_user(payload: MasterUserDelete, _=Depends(get_current_user)):
     try:
         delete_master_user(payload.username)
         return {"status": "ok"}
