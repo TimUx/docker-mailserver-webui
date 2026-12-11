@@ -83,3 +83,23 @@ def unban_ip(jail: str, ip: str) -> dict:
 def unban_all(jail: str) -> dict:
     ok, out = _exec(["unban", "--all"])
     return {"ok": ok, "message": out or "all IPs unbanned"}
+
+
+def ban_ip(jail: str, ip: str) -> dict:
+    ok, out = _exec(["set", jail, "banip", ip])
+    return {"ok": ok, "message": out or "banned"}
+
+
+def ignore_ip(jail: str, ip: str) -> dict:
+    ok, out = _exec(["set", jail, "addignoreip", ip])
+    return {"ok": ok, "message": out or "added to ignore list"}
+
+
+def consider_ip(jail: str, ip: str) -> dict:
+    ok, out = _exec(["set", jail, "delignoreip", ip])
+    return {"ok": ok, "message": out or "removed from ignore list"}
+
+
+def get_log() -> dict:
+    result = docker_exec(settings.dms_container_name, ["setup", "fail2ban", "log"])
+    return {"ok": result.ok, "log": result.stdout.strip()}

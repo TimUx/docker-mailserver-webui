@@ -380,6 +380,24 @@ export type Translations = {
     failed_unban: string;
     failed_load: string;
     no_jails: string;
+    ban: string;
+    ban_ip_ph: string;
+    ban_confirm: (ip: string, jail: string) => string;
+    banned: string;
+    failed_ban: string;
+    ignore: string;
+    ignore_ip_ph: string;
+    ignored: string;
+    failed_ignore: string;
+    consider: string;
+    consider_confirm: (ip: string, jail: string) => string;
+    considered: string;
+    failed_consider: string;
+    log: string;
+    log_title: string;
+    no_log: string;
+    failed_log: string;
+    actions: string;
   };
   backup: {
     title: string;
