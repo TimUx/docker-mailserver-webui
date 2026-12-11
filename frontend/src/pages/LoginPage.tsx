@@ -4,10 +4,10 @@ import axios from 'axios';
 import { api } from '../api/client';
 import { Logo } from '../components/Logo';
 import { useAuth } from '../contexts/auth';
-import { IconEye, IconEyeOff } from '../components/Icons';
+import { IconEye, IconEyeOff, FlagEN, FlagDE, FlagES } from '../components/Icons';
 import { useTranslation, type Locale } from '../i18n';
 
-const FLAG_LABELS: Record<Locale, string> = { en: 'EN', de: 'DE', es: 'ES' };
+const FLAG_COMPONENTS: Record<Locale, React.FC<{ size?: number }>> = { en: FlagEN, de: FlagDE, es: FlagES };
 const LOCALES: Locale[] = ['en', 'de', 'es'];
 
 function getCurrentTheme(): 'dark' | 'light' {
@@ -73,16 +73,20 @@ export function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-lang-bar">
-        {LOCALES.map((l) => (
-          <button
-            key={l}
-            className={`login-lang-btn${locale === l ? ' active' : ''}`}
-            onClick={() => setLocale(l)}
-            aria-label={l.toUpperCase()}
-          >
-            {FLAG_LABELS[l]}
-          </button>
-        ))}
+        {LOCALES.map((l) => {
+          const Flag = FLAG_COMPONENTS[l];
+          return (
+            <button
+              key={l}
+              className={`login-lang-btn${locale === l ? ' active' : ''}`}
+              onClick={() => setLocale(l)}
+              aria-label={l.toUpperCase()}
+              title={l.toUpperCase()}
+            >
+              <Flag size={24} />
+            </button>
+          );
+        })}
       </div>
       <div className="login-card">
         <div className="login-header">

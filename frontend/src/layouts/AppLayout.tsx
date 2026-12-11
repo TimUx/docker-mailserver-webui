@@ -5,6 +5,7 @@ import {
   IconDashboard, IconUsers, IconGlobe, IconForward, IconKey, IconCompass,
   IconSmartphone, IconActivity, IconShield, IconBarChart, IconRelay, IconSlash, IconInbox, IconSync, IconArchive,
   IconFile, IconSettings, IconMail, IconRefresh, IconLogout, IconMoon, IconSun,
+  FlagEN, FlagDE, FlagES,
 } from '../components/Icons';
 import { Logo } from '../components/Logo';
 import { useAuth } from '../contexts/auth';
@@ -112,16 +113,19 @@ export function AppLayout() {
           <button className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close">&times;</button>
         </div>
         <div className="sidebar-controls">
-          <select
-            className="lang-select"
-            value={locale}
-            onChange={(e) => setLocale(e.target.value as Locale)}
-            aria-label={t.sidebar.language}
-          >
-            <option value="en">EN</option>
-            <option value="de">DE</option>
-            <option value="es">ES</option>
-          </select>
+          <div className="lang-flags">
+            {([['en', FlagEN], ['de', FlagDE], ['es', FlagES]] as const).map(([code, Flag]) => (
+              <button
+                key={code}
+                className={`lang-flag-btn${locale === code ? ' active' : ''}`}
+                onClick={() => setLocale(code as Locale)}
+                aria-label={code.toUpperCase()}
+                title={code.toUpperCase()}
+              >
+                <Flag size={22} />
+              </button>
+            ))}
+          </div>
           <button className="sidebar-ctrl-btn" onClick={() => setTheme((previous) => toggleTheme(previous))} title={theme === 'dark' ? t.sidebar.dark : t.sidebar.light}>
             {theme === 'dark' ? <IconMoon size={16} /> : <IconSun size={16} />}
           </button>
