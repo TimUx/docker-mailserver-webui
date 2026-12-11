@@ -293,13 +293,22 @@ export type Translations = {
   logs: {
     title: string;
     mailserver: string;
+    fail2ban: string;
+    rspamd: string;
+    clamav: string;
+    freshclam: string;
     imapsync: string;
     webui: string;
     lines_fmt: (n: number) => string;
+    lines_label: string;
     search_ph: string;
+    filter_ph: string;
     refresh: string;
     no_logs: string;
     loading: string;
+    auto_scroll: string;
+    scroll_top: string;
+    scroll_bottom: string;
   };
   settings: {
     title: string;
