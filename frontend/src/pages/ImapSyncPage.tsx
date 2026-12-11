@@ -295,14 +295,14 @@ export function ImapSyncPage() {
                     {j.last_message ?? '-'}
                   </td>
                   <td style={{ padding: '.4rem' }}>
-                    <button onClick={() => openEdit(j)}>✏️</button>
+                    <button onClick={() => openEdit(j)}></button>
                     <button
                       onClick={() => runNow(j.id)}
                       disabled={isRunning}
                       style={{ marginLeft: '.25rem' }}
                       title={t.imapsync.run_now}
                     >▶</button>
-                    <button onClick={() => remove(j.id)} style={{ marginLeft: '.25rem' }}>🗑️</button>
+                    <button onClick={() => remove(j.id)} style={{ marginLeft: '.25rem' }}>️</button>
                   </td>
                 </tr>
               );

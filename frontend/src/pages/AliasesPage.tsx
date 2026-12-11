@@ -339,9 +339,9 @@ export function AliasesPage() {
               {showDomainCol && <td style={{ padding: '.4rem .5rem', fontSize: '.85rem', opacity: .75 }}>{g.domain}</td>}
               <td style={{ padding: '.4rem .5rem', fontSize: '.85rem', opacity: .75 }}>{notes[g.alias] ?? ''}</td>
               <td style={{ padding: '.4rem .5rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                <button type="button" onClick={() => startEditDestinations(g.alias)} title={t.aliases.edit_destinations}>✏️</button>
-                <button type="button" onClick={() => startEditNote(g.alias)} title={t.accounts.edit_note}>📝</button>
-                <button type="button" onClick={() => void removeAlias(g)} title={t.common.delete} style={{ color: '#ef4444' }}>🗑</button>
+                <button type="button" onClick={() => startEditDestinations(g.alias)} title={t.aliases.edit_destinations}></button>
+                <button type="button" onClick={() => startEditNote(g.alias)} title={t.accounts.edit_note}></button>
+                <button type="button" onClick={() => void removeAlias(g)} title={t.common.delete} style={{ color: '#ef4444' }}></button>
               </td>
             </tr>
           ))}

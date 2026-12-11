@@ -4,9 +4,10 @@ import axios from 'axios';
 import { api } from '../api/client';
 import { Logo } from '../components/Logo';
 import { useAuth } from '../contexts/auth';
+import { IconEye, IconEyeOff } from '../components/Icons';
 import { useTranslation, type Locale } from '../i18n';
 
-const FLAG_LABELS: Record<Locale, string> = { en: '🇬🇧', de: '🇩🇪', es: '🇪🇸' };
+const FLAG_LABELS: Record<Locale, string> = { en: 'EN', de: 'DE', es: 'ES' };
 const LOCALES: Locale[] = ['en', 'de', 'es'];
 
 function getCurrentTheme(): 'dark' | 'light' {
@@ -132,7 +133,7 @@ export function LoginPage() {
                   lineHeight: 1,
                 }}
               >
-                {showPassword ? '🙈' : '👁️'}
+                {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
               </button>
             </div>
           </div>

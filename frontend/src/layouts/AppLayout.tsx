@@ -3,8 +3,8 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import { api, csrfHeaders } from '../api/client';
 import {
   IconDashboard, IconUsers, IconGlobe, IconForward, IconKey, IconCompass,
-  IconSmartphone, IconActivity, IconShield, IconBarChart, IconRelay, IconSlash, IconUserCheck, IconInbox, IconSync, IconArchive,
-  IconFile, IconSettings, IconMail, IconRefresh, IconLogout,
+  IconSmartphone, IconActivity, IconShield, IconBarChart, IconRelay, IconSlash, IconInbox, IconSync, IconArchive,
+  IconFile, IconSettings, IconMail, IconRefresh, IconLogout, IconMoon, IconSun,
 } from '../components/Icons';
 import { Logo } from '../components/Logo';
 import { useAuth } from '../contexts/auth';
@@ -55,7 +55,6 @@ export function AppLayout() {
     ['/relay', <IconRelay size={16} />, t.nav.relay],
     ['/restrictions', <IconSlash size={16} />, t.nav.restrictions],
     ['/mail-stats', <IconBarChart size={16} />, t.nav.mail_stats],
-    ['/dovecot-master', <IconUserCheck size={16} />, t.nav.dovecot_master],
     ['/queue', <IconInbox size={16} />, t.nav.mail_queue],
     ['/imapsync', <IconSync size={16} />, t.nav.imapsync],
     ['/backup', <IconArchive size={16} />, t.nav.backup],
@@ -97,7 +96,7 @@ export function AppLayout() {
             <IconRefresh size={16} className={refreshing ? 'spin' : undefined} />
           </button>
           <button className="icon-btn" onClick={() => setTheme((p) => toggleTheme(p))}>
-            {theme === 'dark' ? '🌙' : '☀️'}
+            {theme === 'dark' ? <IconMoon size={16} /> : <IconSun size={16} />}
           </button>
         </div>
       </header>
@@ -110,7 +109,7 @@ export function AppLayout() {
             <Logo size={32} theme={theme} />
             <h2>{t.sidebar.title}</h2>
           </div>
-          <button className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close">✕</button>
+          <button className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close">&times;</button>
         </div>
         <div className="sidebar-controls">
           <select
@@ -119,12 +118,12 @@ export function AppLayout() {
             onChange={(e) => setLocale(e.target.value as Locale)}
             aria-label={t.sidebar.language}
           >
-            <option value="en">🇬🇧 EN</option>
-            <option value="de">🇩🇪 DE</option>
-            <option value="es">🇪🇸 ES</option>
+            <option value="en">EN</option>
+            <option value="de">DE</option>
+            <option value="es">ES</option>
           </select>
           <button className="sidebar-ctrl-btn" onClick={() => setTheme((previous) => toggleTheme(previous))} title={theme === 'dark' ? t.sidebar.dark : t.sidebar.light}>
-            {theme === 'dark' ? '🌙' : '☀️'}
+            {theme === 'dark' ? <IconMoon size={16} /> : <IconSun size={16} />}
           </button>
         </div>
         <nav className="sidebar-nav">

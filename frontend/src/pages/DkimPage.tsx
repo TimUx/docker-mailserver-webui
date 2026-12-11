@@ -173,7 +173,7 @@ export function DkimPage() {
                     whiteSpace: 'nowrap',
                   }}
                   title={t.dkim.active_selector}>
-                    ✍️ {active.selector}
+                    {active.selector}
                   </span>
                 )}
                 {hasKey && (
@@ -181,7 +181,7 @@ export function DkimPage() {
                     style={{ flexShrink: 0, color: '#ef4444' }}
                     onClick={() => deleteKey(d.domain)}
                     title={t.common.delete}
-                  >🗑</button>
+                  ></button>
                 )}
                 <button
                   style={{ flexShrink: 0 }}

@@ -28,12 +28,7 @@ type ProfileResult = {
 
 type Domain = { domain: string; description: string; managed: boolean };
 
-const CLIENT_ICONS: Record<string, string> = {
-  thunderbird: '🦅',
-  outlook: '📧',
-  android: '🤖',
-  ios: '🍎',
-};
+const CLIENT_ICONS: Record<string, string> = {};
 
 export function MailProfilePage() {
   const [domains, setDomains] = useState<Domain[]>([]);
@@ -158,7 +153,7 @@ export function MailProfilePage() {
             {Object.entries(result.clients).map(([key, client]) => (
               <div key={key} className="stat-card" style={{ textAlign: 'left' }}>
                 <div style={{ fontSize: '1.3rem', marginBottom: '.3rem' }}>
-                  {CLIENT_ICONS[key] ?? '📬'} {client.name}
+                  {CLIENT_ICONS[key] ?? ''} {client.name}
                 </div>
                 {client.protocol && (
                   <div style={{ fontSize: '.8rem', opacity: .7, marginBottom: '.25rem' }}>{t.mail_profiles.protocol}: {client.protocol}</div>

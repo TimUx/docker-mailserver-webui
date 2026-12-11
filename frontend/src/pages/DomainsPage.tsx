@@ -121,7 +121,7 @@ export function DomainsPage() {
                     onClick={() => remove(d.domain)}
                     title={t.common.delete}
                     style={{ color: '#ef4444' }}
-                  >🗑</button>
+                  ></button>
                 )}
               </td>
             </tr>

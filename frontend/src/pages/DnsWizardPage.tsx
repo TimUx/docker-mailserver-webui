@@ -176,7 +176,7 @@ export function DnsWizardPage() {
                     style={{ flexShrink: 0 }}
                     onClick={() => navigator.clipboard.writeText(rec.value).catch(() => undefined)}
                     title="Copy value"
-                  >📋</button>
+                  ></button>
                 </div>
               </div>
             ))}

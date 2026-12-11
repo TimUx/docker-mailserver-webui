@@ -151,7 +151,7 @@ export function Fail2BanPage() {
             color: 'inherit',
           }}
         >
-          🔒 Jails
+          Jails
         </button>
         <button
           onClick={() => setTab('log')}
@@ -165,7 +165,7 @@ export function Fail2BanPage() {
             color: 'inherit',
           }}
         >
-          📋 {t.fail2ban.log}
+          {t.fail2ban.log}
         </button>
       </div>
 
@@ -182,7 +182,7 @@ export function Fail2BanPage() {
           {totalBanned > 0 && (
             <div style={{ marginBottom: '.75rem' }}>
               <button onClick={handleUnbanAll} style={{ color: '#ef4444' }}>
-                🔓 {t.fail2ban.unban_all} ({totalBanned})
+                {t.fail2ban.unban_all} ({totalBanned})
               </button>
             </div>
           )}
@@ -191,7 +191,7 @@ export function Fail2BanPage() {
             {jails.map((jail) => (
               <div key={jail.jail} className="panel" style={{ padding: '.75rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem', flexWrap: 'wrap', marginBottom: '.5rem' }}>
-                  <span style={{ fontWeight: 600, fontSize: '1.1rem' }}>🔒 {jail.jail}</span>
+                  <span style={{ fontWeight: 600, fontSize: '1.1rem' }}>{jail.jail}</span>
                   <span style={{
                     fontSize: '.8rem',
                     padding: '.1rem .5rem',
@@ -237,13 +237,13 @@ export function Fail2BanPage() {
                     onClick={() => setBanIp(banIp?.jail === jail.jail ? null : { jail: jail.jail, ip: '' })}
                     style={{ fontSize: '.8rem', padding: '.3rem .6rem' }}
                   >
-                    🚫 {t.fail2ban.ban}
+                    {t.fail2ban.ban}
                   </button>
                   <button
                     onClick={() => setIgnoreIp(ignoreIp?.jail === jail.jail ? null : { jail: jail.jail, ip: '' })}
                     style={{ fontSize: '.8rem', padding: '.3rem .6rem' }}
                   >
-                    ✅ {t.fail2ban.ignore}
+                    {t.fail2ban.ignore}
                   </button>
                 </div>
 
@@ -263,7 +263,7 @@ export function Fail2BanPage() {
                       onClick={() => handleBan(jail.jail, banIp.ip)}
                       style={{ fontSize: '.8rem', padding: '.3rem .6rem', color: '#ef4444' }}
                     >
-                      🚫 {t.fail2ban.ban}
+                      {t.fail2ban.ban}
                     </button>
                     <button
                       onClick={() => setBanIp(null)}
@@ -290,7 +290,7 @@ export function Fail2BanPage() {
                       onClick={() => handleIgnore(jail.jail, ignoreIp.ip)}
                       style={{ fontSize: '.8rem', padding: '.3rem .6rem', color: '#16a34a' }}
                     >
-                      ✅ {t.fail2ban.ignore}
+                      {t.fail2ban.ignore}
                     </button>
                     <button
                       onClick={() => setIgnoreIp(null)}
@@ -336,7 +336,7 @@ export function Fail2BanPage() {
                           disabled={unbanning === `${jail.jail}:${ip}`}
                           style={{ flexShrink: 0, fontSize: '.8rem', color: '#22c55e' }}
                         >
-                          🔓 {t.fail2ban.unban}
+                          {t.fail2ban.unban}
                         </button>
                       </div>
                     ))}
@@ -357,7 +357,7 @@ export function Fail2BanPage() {
         <div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '.5rem' }}>
             <button onClick={loadLog} disabled={logLoading} style={{ fontSize: '.8rem' }}>
-              🔄 {t.common.refresh}
+              {t.common.refresh}
             </button>
           </div>
           {logLoading && <p>{t.common.loading}</p>}

@@ -179,7 +179,7 @@ export function MailQueuePage() {
                           disabled={acting === entry.queue_id}
                           style={{ fontSize: '.8rem', color: '#22c55e' }}
                         >
-                          ▶ {t.mail_queue.release}
+                          {t.mail_queue.release}
                         </button>
                       ) : (
                         <button
@@ -187,7 +187,7 @@ export function MailQueuePage() {
                           disabled={acting === entry.queue_id}
                           style={{ fontSize: '.8rem', color: '#f59e0b' }}
                         >
-                          ⏸ {t.mail_queue.hold}
+                          {t.mail_queue.hold}
                         </button>
                       )}
                       <button
@@ -195,7 +195,7 @@ export function MailQueuePage() {
                         disabled={acting === entry.queue_id}
                         style={{ fontSize: '.8rem', color: '#ef4444' }}
                       >
-                        🗑 {t.mail_queue.delete_msg}
+                         {t.mail_queue.delete_msg}
                       </button>
                     </div>
                   </td>

@@ -91,8 +91,8 @@ export function RestrictionsPage() {
               onChange={(e) => setForm({ ...form, direction: e.target.value })}
               style={{ fontSize: '.85rem', padding: '.4rem .5rem' }}
             >
-              <option value="send">🚫 {t.restrictions.send}</option>
-              <option value="receive">🚫 {t.restrictions.receive}</option>
+              <option value="send">{t.restrictions.send}</option>
+              <option value="receive">{t.restrictions.receive}</option>
             </select>
           </div>
           <div style={{ display: 'flex', gap: '.5rem' }}>
@@ -135,7 +135,7 @@ export function RestrictionsPage() {
                 onClick={() => handleRemove(email, 'send')}
                 style={{ fontSize: '.75rem', padding: '.2rem .5rem', color: '#22c55e' }}
               >
-                ✅ {t.restrictions.send}
+                {t.restrictions.send}
               </button>
             </div>
           ))}
@@ -164,7 +164,7 @@ export function RestrictionsPage() {
                 onClick={() => handleRemove(email, 'receive')}
                 style={{ fontSize: '.75rem', padding: '.2rem .5rem', color: '#22c55e' }}
               >
-                ✅ {t.restrictions.receive}
+                {t.restrictions.receive}
               </button>
             </div>
           ))}

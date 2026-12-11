@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<Props, State> {
         fontFamily: 'system-ui, sans-serif',
       }}>
         <div style={{ textAlign: 'center', maxWidth: '28rem' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚠️</div>
+          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}></div>
           <h1 style={{ fontSize: '1.25rem', marginBottom: '.5rem' }}>Something went wrong</h1>
           <p style={{ opacity: .7, fontSize: '.9rem', marginBottom: '1.5rem' }}>
             {this.state.error.message}

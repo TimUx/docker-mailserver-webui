@@ -41,7 +41,6 @@ export type Translations = {
     relay: string;
     restrictions: string;
     mail_stats: string;
-    dovecot_master: string;
     mail_queue: string;
     imapsync: string;
     backup: string;
@@ -341,6 +340,7 @@ export type Translations = {
     totp_disabled: string;
     totp_setup_failed: string;
     totp_invalid_code: string;
+    dovecot_master_tab: string;
   };
   mail_queue: {
     title: string;
