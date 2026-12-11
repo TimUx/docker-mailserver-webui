@@ -52,7 +52,7 @@ export const es: Translations = {
     light: '☀️ Claro',
     refresh: '🔄 Actualizar',
     refresh_label: 'Actualizar',
-    logout: '🚪 Cerrar sesión',
+    logout: 'Cerrar sesión',
     language: 'Idioma',
     version: 'Versión',
     update_available: 'Actualización disponible',

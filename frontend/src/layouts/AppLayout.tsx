@@ -4,7 +4,7 @@ import { api, csrfHeaders } from '../api/client';
 import {
   IconDashboard, IconUsers, IconGlobe, IconForward, IconKey, IconCompass,
   IconSmartphone, IconActivity, IconShield, IconInbox, IconSync, IconArchive,
-  IconFile, IconSettings, IconMail,
+  IconFile, IconSettings, IconMail, IconRefresh, IconLogout,
 } from '../components/Icons';
 import { Logo } from '../components/Logo';
 import { useAuth } from '../contexts/auth';
@@ -90,7 +90,7 @@ export function AppLayout() {
         <span className="mobile-title">{t.sidebar.title}</span>
         <div className="mobile-header-actions">
           <button className="icon-btn" onClick={handleRefresh} disabled={refreshing} title={t.sidebar.refresh}>
-            <span className={refreshing ? 'spin' : undefined}>🔄</span>
+            <IconRefresh size={16} className={refreshing ? 'spin' : undefined} />
           </button>
           <button className="icon-btn" onClick={() => setTheme((p) => toggleTheme(p))}>
             {theme === 'dark' ? '🌙' : '☀️'}
@@ -109,17 +109,10 @@ export function AppLayout() {
           <button className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close">✕</button>
         </div>
         <div className="sidebar-controls">
-          <select
-            className="lang-select"
-            value={locale}
-            onChange={(e) => setLocale(e.target.value as Locale)}
-            aria-label={t.sidebar.language}
-          >
-            <option value="en">🇬🇧 EN</option>
-            <option value="de">🇩🇪 DE</option>
-            <option value="es">🇪🇸 ES</option>
-          </select>
-          <button className="theme-toggle" onClick={() => setTheme((previous) => toggleTheme(previous))} title={theme === 'dark' ? t.sidebar.dark : t.sidebar.light}>
+          <button className="sidebar-ctrl-btn" onClick={() => { const langs: Locale[] = ['en', 'de', 'es']; setLocale(langs[(langs.indexOf(locale) + 1) % langs.length]); }} title={t.sidebar.language}>
+            {locale === 'en' ? '🇬🇧' : locale === 'de' ? '🇩🇪' : '🇪🇸'}
+          </button>
+          <button className="sidebar-ctrl-btn" onClick={() => setTheme((previous) => toggleTheme(previous))} title={theme === 'dark' ? t.sidebar.dark : t.sidebar.light}>
             {theme === 'dark' ? '🌙' : '☀️'}
           </button>
         </div>
@@ -132,19 +125,22 @@ export function AppLayout() {
         </nav>
         <div className="sidebar-footer">
           <button onClick={handleRefresh} title={t.sidebar.refresh} disabled={refreshing}>
-            <span className={refreshing ? 'spin' : undefined}>🔄</span>
+            <IconRefresh size={14} className={refreshing ? 'spin' : undefined} />
             {' '}{t.sidebar.refresh_label}
           </button>
-          <button onClick={handleLogout}>{t.sidebar.logout}</button>
+          <button onClick={handleLogout}>
+            <IconLogout size={14} />
+            {' '}{t.sidebar.logout}
+          </button>
           {versionInfo && (
             <div className="version-info">
               <span>v{versionInfo.current}</span>
               {versionInfo.update_available && versionInfo.release_url ? (
                 <a href={versionInfo.release_url} target="_blank" rel="noreferrer" className="version-update">
-                  🆕 v{versionInfo.latest} — {t.sidebar.update_available}
+                  v{versionInfo.latest} — {t.sidebar.update_available}
                 </a>
               ) : versionInfo.latest ? (
-                <span className="version-ok">✅ {t.sidebar.up_to_date}</span>
+                <span className="version-ok">{t.sidebar.up_to_date}</span>
               ) : null}
             </div>
           )}

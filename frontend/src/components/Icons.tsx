@@ -18,17 +18,19 @@ export const IconFile = ({ size }: P) => <svg {...s(size)}><path d="M14 2H6a2 2 
 export const IconSettings = ({ size }: P) => <svg {...s(size)}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>;
 export const IconInbox = ({ size }: P) => <svg {...s(size)}><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>;
 export const IconTag = ({ size }: P) => <svg {...s(size)}><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>;
+export const IconRefresh = ({ size, className }: P) => <svg {...s(size)} className={className}><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>;
+export const IconLogout = ({ size }: P) => <svg {...s(size)}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>;
 
 // ── Service logos (filled, no stroke) ──
 
 export const LogoMailserver = ({ size = 28 }: P) => (
-  <svg width={size} height={size} viewBox="30 70 940 870" fill="none">
-    <polygon points="351,238 411,379 182,912 55,912" fill="#A6D9EA" stroke="#235E7A" strokeWidth="2" strokeLinejoin="round"/>
-    <polygon points="430,425 493,572 347,912 215,912" fill="#27A7CC" stroke="#0B4766" strokeWidth="2" strokeLinejoin="round"/>
-    <polygon points="326,95 426,95 641,599 541,599" fill="#87C9DF" stroke="#235E7A" strokeWidth="2" strokeLinejoin="round"/>
-    <polygon points="465,95 592,95 805,599 676,599" fill="#0073AB" stroke="#053854" strokeWidth="2" strokeLinejoin="round"/>
-    <polygon points="508,634 945,634 892,756 455,756" fill="#1A9AC4" stroke="#063F5C" strokeWidth="2" strokeLinejoin="round"/>
-    <polygon points="438,792 805,792 752,912 385,912" fill="#128DB9" stroke="#063F5C" strokeWidth="2" strokeLinejoin="round"/>
+  <svg width={size} height={size * 0.74} viewBox="26 299.2 502.41 369.8" fill="none">
+    <path fill="#f3ac47" d="M122 490h172l70-27a10 10 0 0 0 6-12l-55-146a10 10 0 0 0-13-5L90 380a10 10 0 0 0-6 12z"/>
+    <path fill="#f19a3d" d="m294 490 70-27a10 10 0 0 0 5-5l-149-54-46 86Z"/>
+    <path fill="#ffd15c" d="m84 387 150 53 75-140a10 10 0 0 0-7 0L90 380a10 10 0 0 0-6 6z"/>
+    <path fill="currentColor" d="M523 462c-1-1-31-20-59-15-7-29-33-47-35-48-4-3-9-2-13 1-2 3-20 23-16 69 1 3 0 7-2 9-1 2-4 3-7 3H36.6c-2.6 0-5.4 1-7.6 3-2 2-3 5-3 8 0 160 117 177 168 177 129 0 219-78 258-148 52-8 74-43 75-45 3-5 1-11-4-14"/>
+    <path fill="#42a5f5" d="M445 501c-4 1-7 3-8 6-35 65-120 142-243 142-54 0-142-20-147-147h344c9 0 17-4 23-10 6-7 9-16 8-25-2-21 1-35 4-43 8 7 19 20 19 36 0 4 1 7 5 9 3 2 6 2 10 1 12-7 30-1 42 4-9 10-27 24-57 27"/>
+    <path d="M445 491c-4 0-7 2-8 5-35 66-120 142-243 142-52 0-137-18-146-136h-1c5 127 93 147 147 147 123 0 208-77 243-142 1-3 4-5 8-6 30-3 48-17 57-27-3-1-5-2-8-3-10 8-26 17-49 20" opacity=".1"/>
   </svg>
 );
 

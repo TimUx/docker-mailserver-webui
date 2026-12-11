@@ -104,9 +104,8 @@ h3 { font-size: 1rem; font-weight: 600; margin: 0 0 .4rem; }
 .version-update { display: block; margin-top: .25rem; color: #22c55e; font-size: .7rem; text-decoration: none; }
 .version-ok { display: block; margin-top: .15rem; font-size: .65rem; opacity: .6; }
 .sidebar-overlay { display: none; }
-.sidebar-controls { display: flex; align-items: center; gap: .4rem; margin-bottom: .4rem; }
-.lang-select { flex: 1; min-width: 0; font-size: .75rem; padding: .3rem .4rem; }
-.theme-toggle { flex-shrink: 0; font-size: .85rem; padding: .25rem .5rem; min-width: unset; width: auto; }
+.sidebar-controls { display: flex; align-items: center; gap: .4rem; margin-bottom: .5rem; }
+.sidebar-ctrl-btn { font-size: 1.1rem; padding: .3rem .6rem; min-width: unset; width: auto; line-height: 1; }
 
 /* ── Content area ───────────────────────────────────────────────────── */
 .content { padding: 1.5rem 2rem; overflow-y: auto; min-width: 0; }
