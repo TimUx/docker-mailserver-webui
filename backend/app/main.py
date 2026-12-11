@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 
-from app.api import auth, backup, dkim, dms, dns_wizard, fail2ban, imapsync, integrations, mail_profile, mail_queue, monitoring, settings as settings_router_module
+from app.api import auth, backup, dkim, dms, dns_wizard, fail2ban, imapsync, integrations, mail_profile, mail_queue, monitoring, relay, settings as settings_router_module
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import SessionLocal, engine
@@ -132,6 +132,7 @@ app.include_router(integrations.router, prefix=settings.api_v1_prefix)
 app.include_router(mail_profile.router, prefix=settings.api_v1_prefix)
 app.include_router(mail_queue.router, prefix=settings.api_v1_prefix)
 app.include_router(monitoring.router, prefix=settings.api_v1_prefix)
+app.include_router(relay.router, prefix=settings.api_v1_prefix)
 app.include_router(settings_router_module.router, prefix=settings.api_v1_prefix)
 
 

@@ -38,6 +38,7 @@ export type Translations = {
     mail_profiles: string;
     observability: string;
     fail2ban: string;
+    relay: string;
     mail_queue: string;
     imapsync: string;
     backup: string;
@@ -398,6 +399,37 @@ export type Translations = {
     no_log: string;
     failed_log: string;
     actions: string;
+  };
+  relay: {
+    title: string;
+    desc: string;
+    domain: string;
+    host: string;
+    port: string;
+    username: string;
+    password: string;
+    has_auth: string;
+    no_auth: string;
+    no_relays: string;
+    add_relay: string;
+    add_auth: string;
+    domain_ph: string;
+    host_ph: string;
+    port_ph: string;
+    username_ph: string;
+    password_ph: string;
+    added: string;
+    auth_added: string;
+    deleted: string;
+    excluded: string;
+    failed_add: string;
+    failed_auth: string;
+    failed_delete: string;
+    failed_exclude: string;
+    failed_load: string;
+    delete_confirm: (domain: string) => string;
+    exclude: string;
+    exclude_confirm: (domain: string) => string;
   };
   backup: {
     title: string;
