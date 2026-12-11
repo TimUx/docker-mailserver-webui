@@ -76,6 +76,8 @@ h3 { font-size: 1rem; font-weight: 600; margin: 0 0 .4rem; }
 }
 .sidebar-top { display: contents; }
 .sidebar-top .close-menu { display: none; }
+.sidebar-brand { display: flex; align-items: center; gap: .5rem; }
+.sidebar-brand h2 { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
 .sidebar h2 { font-size: 1.1rem; letter-spacing: -.01em; margin-bottom: .6rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
 .sidebar-nav { display: flex; flex-direction: column; gap: .3rem; flex: 1; overflow-y: auto; }
 .sidebar a {
@@ -87,6 +89,8 @@ h3 { font-size: 1rem; font-weight: 600; margin: 0 0 .4rem; }
   transition: all .15s ease;
   display: flex; align-items: center; gap: .5rem;
 }
+.sidebar a svg { flex-shrink: 0; opacity: .7; }
+.sidebar a.active svg { opacity: 1; stroke: var(--accent); }
 .sidebar a:hover { background: var(--accent-glow); transform: translateX(2px); }
 .sidebar a.active {
   background: linear-gradient(135deg, var(--accent-glow), transparent);
@@ -163,6 +167,8 @@ a.button-link:hover { background: var(--surface-3); }
 }
 .stat-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
 .stat-card strong { display: block; margin-top: .25rem; font-size: 1.3rem; font-weight: 700; }
+.stat-label { display: flex; align-items: center; gap: .35rem; font-size: .88rem; color: var(--text-muted); }
+.stat-label svg { flex-shrink: 0; opacity: .7; }
 
 /* ── Domain tabs ────────────────────────────────────────────────────── */
 .domain-tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: .5rem; }
@@ -217,7 +223,7 @@ tbody tr:hover { background: var(--accent-glow); }
   animation: fadeIn .4s ease;
 }
 .login-header { text-align: center; margin-bottom: 2rem; }
-.login-logo { font-size: 3rem; line-height: 1; margin-bottom: .75rem; }
+.login-logo { line-height: 1; margin-bottom: .75rem; display: flex; justify-content: center; }
 .login-title { margin: 0 0 .35rem; font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; }
 .login-subtitle { margin: 0; font-size: .9rem; color: var(--text-muted); }
 .login-form { display: flex; flex-direction: column; gap: 1rem; }
@@ -295,20 +301,25 @@ tbody tr:hover { background: var(--accent-glow); }
 
   /* Hamburger button */
   .hamburger {
-    background: none; border: none; width: 36px; height: 36px;
+    background: none; border: none; width: 40px; height: 40px;
     display: flex; align-items: center; justify-content: center;
-    padding: 0; margin: 0; cursor: pointer; position: relative;
+    padding: 0; margin: 0; cursor: pointer;
   }
-  .hamburger span, .hamburger span::before, .hamburger span::after {
+  .hamburger-icon {
     display: block; width: 20px; height: 2px; border-radius: 1px;
-    background: var(--text); transition: all .25s ease;
+    background: var(--text); position: relative;
+    transition: background .2s ease;
   }
-  .hamburger span::before, .hamburger span::after { content: ''; position: absolute; }
-  .hamburger span::before { top: -6px; }
-  .hamburger span::after { top: 6px; }
-  .hamburger span.hamburger-x { background: transparent; }
-  .hamburger span.hamburger-x::before { top: 0; transform: rotate(45deg); }
-  .hamburger span.hamburger-x::after { top: 0; transform: rotate(-45deg); }
+  .hamburger-icon::before, .hamburger-icon::after {
+    content: ''; display: block; width: 20px; height: 2px; border-radius: 1px;
+    background: var(--text); position: absolute; left: 0;
+    transition: transform .25s ease, top .25s ease;
+  }
+  .hamburger-icon::before { top: -6px; }
+  .hamburger-icon::after { top: 6px; }
+  .hamburger-icon.hamburger-x { background: transparent; }
+  .hamburger-icon.hamburger-x::before { top: 0; transform: rotate(45deg); }
+  .hamburger-icon.hamburger-x::after { top: 0; transform: rotate(-45deg); }
 
   /* Sidebar drawer */
   .sidebar {

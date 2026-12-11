@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { api, csrfHeaders } from '../api/client';
+import { IconGlobe, IconUsers, IconForward, IconSync, IconTag, LogoMailserver, SERVICE_LOGOS } from '../components/Icons';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -7,10 +8,10 @@ import { serviceLabel, statusColor } from '../services';
 
 type ServiceInfo = { status: string; message: string; container: string; dashboard_url?: string; version?: string; product?: string };
 
-const KNOWN_SERVICES: { key: string; icon: string }[] = [
-  { key: 'rspamd', icon: '🛡️' },
-  { key: 'redis',  icon: '⚡' },
-  { key: 'clamav', icon: '🦠' },
+const KNOWN_SERVICES: { key: string; icon: ReactNode }[] = [
+  { key: 'rspamd', icon: <SERVICE_LOGOS.rspamd size={24} /> },
+  { key: 'redis',  icon: <SERVICE_LOGOS.redis size={24} /> },
+  { key: 'clamav', icon: <SERVICE_LOGOS.clamav size={24} /> },
 ];
 
 export function DashboardPage() {
@@ -49,14 +50,14 @@ export function DashboardPage() {
         </strong>
       </p>
       <div className="stats-grid">
-        <div className="stat-card">{t.dashboard.domains}<strong>{stats ? (stats.domains ?? 0) : '…'}</strong></div>
-        <div className="stat-card">{t.dashboard.accounts}<strong>{stats ? (stats.accounts ?? 0) : '…'}</strong></div>
-        <div className="stat-card">{t.dashboard.aliases}<strong>{stats ? (stats.aliases ?? 0) : '…'}</strong></div>
-        <div className="stat-card">{t.dashboard.sync_jobs}<strong>{stats ? (stats.active_sync_jobs ?? 0) : '…'}</strong></div>
+        <div className="stat-card"><span className="stat-label"><IconGlobe size={16} /> {t.dashboard.domains}</span><strong>{stats ? (stats.domains ?? 0) : '…'}</strong></div>
+        <div className="stat-card"><span className="stat-label"><IconUsers size={16} /> {t.dashboard.accounts}</span><strong>{stats ? (stats.accounts ?? 0) : '…'}</strong></div>
+        <div className="stat-card"><span className="stat-label"><IconForward size={16} /> {t.dashboard.aliases}</span><strong>{stats ? (stats.aliases ?? 0) : '…'}</strong></div>
+        <div className="stat-card"><span className="stat-label"><IconSync size={16} /> {t.dashboard.sync_jobs}</span><strong>{stats ? (stats.active_sync_jobs ?? 0) : '…'}</strong></div>
 
         {/* Mail-server card – always visible */}
         <div className="stat-card" style={{ textAlign: 'left' }}>
-          <div style={{ fontSize: '1.4rem', marginBottom: '.4rem' }}>📮 docker-mailserver</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', marginBottom: '.4rem' }}><LogoMailserver size={28} /> <span style={{ fontSize: '1.1rem', fontWeight: 600 }}>docker-mailserver</span></div>
           <div style={{ marginBottom: '.25rem' }}>
             {t.common.status}:{' '}
             <strong style={{ color: statusColor(stats === null ? t.common.unknown : mailserver.status) }}>
@@ -67,7 +68,7 @@ export function DashboardPage() {
             <small style={{ display: 'block', opacity: 0.8, marginBottom: '.5rem' }}>{mailserver.message}</small>
           )}
           {stats !== null && mailserver.version && (
-            <small style={{ display: 'block', opacity: 0.75, marginBottom: '.25rem' }}>🔖 {mailserver.version}</small>
+            <small style={{ display: 'flex', alignItems: 'center', gap: '.25rem', opacity: 0.75, marginBottom: '.25rem' }}><IconTag size={12} /> {mailserver.version}</small>
           )}
           {stats !== null && (
             <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', marginTop: '.5rem' }}>
@@ -81,7 +82,7 @@ export function DashboardPage() {
           const value: ServiceInfo = services[key] ?? FALLBACK_SERVICE;
           return (
             <div key={key} className="stat-card" style={{ textAlign: 'left' }}>
-              <div style={{ fontSize: '1.4rem', marginBottom: '.4rem' }}>{icon} {serviceLabel(key, value.product)}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', marginBottom: '.4rem' }}>{icon} <span style={{ fontSize: '1.1rem', fontWeight: 600 }}>{serviceLabel(key, value.product)}</span></div>
               <div style={{ marginBottom: '.25rem' }}>
                 {t.common.status}:{' '}
                 <strong style={{ color: statusColor(stats === null ? t.common.unknown : value.status) }}>
@@ -92,7 +93,7 @@ export function DashboardPage() {
                 <small style={{ display: 'block', opacity: 0.8, marginBottom: '.5rem' }}>{value.message}</small>
               )}
               {stats !== null && value.version && (
-                <small style={{ display: 'block', opacity: 0.75, marginBottom: '.25rem' }}>🔖 {value.version}</small>
+                <small style={{ display: 'flex', alignItems: 'center', gap: '.25rem', opacity: 0.75, marginBottom: '.25rem' }}><IconTag size={12} /> {value.version}</small>
               )}
               {stats !== null && (
                 <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', marginTop: '.5rem' }}>

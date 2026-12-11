@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { api, csrfHeaders } from '../api/client';
+import {
+  IconDashboard, IconUsers, IconGlobe, IconForward, IconKey, IconCompass,
+  IconSmartphone, IconActivity, IconShield, IconInbox, IconSync, IconArchive,
+  IconFile, IconSettings, IconMail,
+} from '../components/Icons';
+import { Logo } from '../components/Logo';
 import { useAuth } from '../contexts/auth';
 import { useTranslation, type Locale } from '../i18n';
 
@@ -36,21 +42,21 @@ export function AppLayout() {
 
   useEffect(() => { checkVersion(); }, [checkVersion]);
 
-  const links = [
-    ['/', '📊', t.nav.dashboard],
-    ['/accounts', '👤', t.nav.accounts],
-    ['/domains', '🌐', t.nav.domains],
-    ['/aliases', '🔀', t.nav.aliases],
-    ['/dkim', '🔑', t.nav.dkim],
-    ['/dns-wizard', '🧭', t.nav.dns_wizard],
-    ['/mail-profile', '📱', t.nav.mail_profiles],
-    ['/observability', '📈', t.nav.observability],
-    ['/fail2ban', '🛡️', t.nav.fail2ban],
-    ['/queue', '📬', t.nav.mail_queue],
-    ['/imapsync', '🔄', t.nav.imapsync],
-    ['/backup', '💾', t.nav.backup],
-    ['/logs', '🧾', t.nav.logs],
-    ['/settings', '⚙️', t.nav.settings],
+  const links: [string, ReactNode, string][] = [
+    ['/', <IconDashboard size={16} />, t.nav.dashboard],
+    ['/accounts', <IconUsers size={16} />, t.nav.accounts],
+    ['/domains', <IconGlobe size={16} />, t.nav.domains],
+    ['/aliases', <IconForward size={16} />, t.nav.aliases],
+    ['/dkim', <IconKey size={16} />, t.nav.dkim],
+    ['/dns-wizard', <IconCompass size={16} />, t.nav.dns_wizard],
+    ['/mail-profile', <IconSmartphone size={16} />, t.nav.mail_profiles],
+    ['/observability', <IconActivity size={16} />, t.nav.observability],
+    ['/fail2ban', <IconShield size={16} />, t.nav.fail2ban],
+    ['/queue', <IconInbox size={16} />, t.nav.mail_queue],
+    ['/imapsync', <IconSync size={16} />, t.nav.imapsync],
+    ['/backup', <IconArchive size={16} />, t.nav.backup],
+    ['/logs', <IconFile size={16} />, t.nav.logs],
+    ['/settings', <IconSettings size={16} />, t.nav.settings],
   ];
 
   useEffect(() => {
@@ -78,8 +84,9 @@ export function AppLayout() {
     <div className="app">
       <header className="mobile-header">
         <button className="hamburger" onClick={() => setMenuOpen((o) => !o)} aria-label="Menu">
-          <span className={menuOpen ? 'hamburger-x' : undefined} />
+          <span className={`hamburger-icon${menuOpen ? ' hamburger-x' : ''}`} />
         </button>
+        <Logo size={28} theme={theme} />
         <span className="mobile-title">{t.sidebar.title}</span>
         <div className="mobile-header-actions">
           <button className="icon-btn" onClick={handleRefresh} disabled={refreshing} title={t.sidebar.refresh}>
@@ -95,7 +102,10 @@ export function AppLayout() {
 
       <aside className={`sidebar${menuOpen ? ' open' : ''}`}>
         <div className="sidebar-top">
-          <h2>{t.sidebar.title}</h2>
+          <div className="sidebar-brand">
+            <Logo size={32} theme={theme} />
+            <h2>{t.sidebar.title}</h2>
+          </div>
           <button className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close">✕</button>
         </div>
         <button className="theme-toggle" onClick={() => setTheme((previous) => toggleTheme(previous))}>
@@ -113,8 +123,8 @@ export function AppLayout() {
         </select>
         <nav className="sidebar-nav">
           {links.map(([to, icon, label]) => (
-            <Link key={to} to={to} className={location.pathname === to ? 'active' : ''}>
-              <span>{icon}</span> {label}
+            <Link key={to as string} to={to as string} className={location.pathname === to ? 'active' : ''}>
+              {icon} {label}
             </Link>
           ))}
         </nav>

@@ -2,11 +2,16 @@ import { FormEvent, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../api/client';
+import { Logo } from '../components/Logo';
 import { useAuth } from '../contexts/auth';
 import { useTranslation, type Locale } from '../i18n';
 
 const FLAG_LABELS: Record<Locale, string> = { en: '🇬🇧', de: '🇩🇪', es: '🇪🇸' };
 const LOCALES: Locale[] = ['en', 'de', 'es'];
+
+function getCurrentTheme(): 'dark' | 'light' {
+  return (document.body.dataset.theme as 'dark' | 'light') || 'dark';
+}
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -16,6 +21,7 @@ export function LoginPage() {
   const [totpRequired, setTotpRequired] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [theme] = useState(getCurrentTheme);
   const navigate = useNavigate();
   const setAuth = useAuth((s) => s.setAuth);
   const user = useAuth((s) => s.user);
@@ -79,7 +85,7 @@ export function LoginPage() {
       </div>
       <div className="login-card">
         <div className="login-header">
-          <div className="login-logo">✉️</div>
+          <div className="login-logo"><Logo size={72} theme={theme} /></div>
           <h1 className="login-title">{t.login.heading}</h1>
           <p className="login-subtitle">{t.login.subtitle}</p>
         </div>
