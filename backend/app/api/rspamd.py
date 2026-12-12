@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query, Body
 
-from app.api.deps import get_current_user
+from app.api.deps import csrf_protect, get_current_user
 from app.services import rspamd
 
 router = APIRouter(prefix="/rspamd", tags=["rspamd"])
@@ -34,7 +34,7 @@ def history(
         return {"error": str(exc), "rows": []}
 
 
-@router.post("/learn/spam")
+@router.post("/learn/spam", dependencies=[Depends(csrf_protect)])
 def learn_spam(message: bytes = Body(...), _=Depends(get_current_user)):
     try:
         return rspamd.learn_spam(message)
@@ -42,7 +42,7 @@ def learn_spam(message: bytes = Body(...), _=Depends(get_current_user)):
         return {"success": False, "error": str(exc)}
 
 
-@router.post("/learn/ham")
+@router.post("/learn/ham", dependencies=[Depends(csrf_protect)])
 def learn_ham(message: bytes = Body(...), _=Depends(get_current_user)):
     try:
         return rspamd.learn_ham(message)
@@ -75,7 +75,7 @@ def get_map(map_id: int, _=Depends(get_current_user)):
         return {"error": str(exc)}
 
 
-@router.put("/maps/{map_id}")
+@router.put("/maps/{map_id}", dependencies=[Depends(csrf_protect)])
 def save_map(map_id: int, content: str = Body(..., media_type="text/plain"), _=Depends(get_current_user)):
     try:
         return rspamd.save_map(map_id, content)

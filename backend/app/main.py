@@ -142,12 +142,13 @@ app.include_router(settings_router_module.router, prefix=settings.api_v1_prefix)
 
 @app.get("/health")
 def health():
+    db = SessionLocal()
     try:
-        db = SessionLocal()
         db.execute(text("SELECT 1"))
-        db.close()
     except Exception:
         return {"status": "degraded", "db": "unreachable"}
+    finally:
+        db.close()
     return {"status": "ok", "db": "connected"}
 
 

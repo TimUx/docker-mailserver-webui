@@ -5,12 +5,21 @@ server {
   root /usr/share/nginx/html;
 
   location /api/ {
+    client_max_body_size 50m;
     proxy_pass http://127.0.0.1:8000/api/;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  location = /internal/auth-check {
+    internal;
+    proxy_pass http://127.0.0.1:8000/api/auth/check;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_set_header Cookie $http_cookie;
   }
 
   location /health {
@@ -20,10 +29,9 @@ server {
   }
 
   location /rspamd-ui/ {
-    # Use a runtime variable so nginx resolves the hostname at request time
-    # instead of at startup. This prevents nginx from failing to start when
-    # the rspamd container is not available. Because proxy_pass contains a
-    # variable, the /rspamd-ui/ prefix has to be removed by the rewrite below.
+    auth_request /internal/auth-check;
+    auth_request_set $auth_status $upstream_status;
+
     resolver 127.0.0.11 valid=30s ipv6=off;
     resolver_timeout 5s;
     set $rspamd_upstream "${RSPAMD_WEB_HOST}";

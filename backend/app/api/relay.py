@@ -1,10 +1,27 @@
+import re
+
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from app.api.deps import csrf_protect, get_current_user
 from app.services import relay
 
 router = APIRouter(prefix="/relay", tags=["relay"])
+
+_DOMAIN_RE = re.compile(r"^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?(\.[a-zA-Z]{2,})+$")
+_HOST_RE = re.compile(r"^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$")
+
+
+def _check_domain(v: str) -> str:
+    if not _DOMAIN_RE.match(v) or len(v) > 253:
+        raise ValueError("Invalid domain")
+    return v
+
+
+def _check_host(v: str) -> str:
+    if not _HOST_RE.match(v) or len(v) > 253:
+        raise ValueError("Invalid host")
+    return v
 
 
 class RelayCreate(BaseModel):
@@ -12,15 +29,35 @@ class RelayCreate(BaseModel):
     host: str
     port: int = 25
 
+    @field_validator("domain")
+    @classmethod
+    def validate_domain(cls, v: str) -> str:
+        return _check_domain(v)
+
+    @field_validator("host")
+    @classmethod
+    def validate_host(cls, v: str) -> str:
+        return _check_host(v)
+
 
 class RelayAuth(BaseModel):
     domain: str
     username: str
     password: str
 
+    @field_validator("domain")
+    @classmethod
+    def validate_domain(cls, v: str) -> str:
+        return _check_domain(v)
+
 
 class RelayDomain(BaseModel):
     domain: str
+
+    @field_validator("domain")
+    @classmethod
+    def validate_domain(cls, v: str) -> str:
+        return _check_domain(v)
 
 
 @router.get("")

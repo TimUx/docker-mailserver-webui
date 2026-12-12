@@ -112,6 +112,9 @@ def restore_backup(file_bytes: bytes) -> dict[str, str]:
             for member in members:
                 if member.isdir():
                     continue
+                if member.issym() or member.islnk():
+                    results[member.name] = "skipped (symlink)"
+                    continue
                 if member.name.startswith("/") or ".." in member.name:
                     results[member.name] = "skipped (unsafe path)"
                     continue

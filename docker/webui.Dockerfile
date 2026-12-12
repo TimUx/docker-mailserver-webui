@@ -27,7 +27,9 @@ COPY infra/nginx/default.conf.template /etc/nginx/conf.d/default.conf.template
 COPY infra/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY --from=frontend-build /frontend/dist /usr/share/nginx/html
 
-RUN mkdir -p /var/log/imapsync /var/log/webui /var/log/mail /app/data /var/log/supervisor \
+RUN groupadd -r webui && useradd -r -g webui -s /sbin/nologin webui \
+    && mkdir -p /var/log/imapsync /var/log/webui /var/log/mail /app/data /var/log/supervisor \
+    && chown -R webui:webui /var/log/imapsync /var/log/webui /app/data \
     && rm -f /etc/nginx/sites-enabled/default
 
 COPY docker/entrypoint.sh /entrypoint.sh

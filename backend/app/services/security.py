@@ -4,6 +4,8 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives import hashes
 from jose import jwt
 from passlib.context import CryptContext
 
@@ -16,17 +18,21 @@ settings = get_settings()
 
 def _get_fernet() -> Fernet:
     if settings.encryption_key:
-        key = settings.encryption_key.encode()
-    else:
-        key = base64.urlsafe_b64encode(settings.secret_key.encode().ljust(32, b"0")[:32])
-    try:
-        return Fernet(key)
-    except ValueError:
-        logger.warning(
-            "ENCRYPTION_KEY is not a valid Fernet key; deriving key from provided value. "
-            "Set ENCRYPTION_KEY to a value produced by Fernet.generate_key() to suppress this warning."
-        )
-        return Fernet(base64.urlsafe_b64encode(key.ljust(32, b"0")[:32]))
+        raw = settings.encryption_key.encode()
+        try:
+            return Fernet(raw)
+        except ValueError:
+            pass
+        derived = HKDF(
+            algorithm=hashes.SHA256(), length=32,
+            salt=b"dms-webui-fernet", info=b"encryption-key",
+        ).derive(raw)
+        return Fernet(base64.urlsafe_b64encode(derived))
+    derived = HKDF(
+        algorithm=hashes.SHA256(), length=32,
+        salt=b"dms-webui-fernet", info=b"secret-key-fallback",
+    ).derive(settings.secret_key.encode())
+    return Fernet(base64.urlsafe_b64encode(derived))
 
 
 def hash_password(password: str) -> str:

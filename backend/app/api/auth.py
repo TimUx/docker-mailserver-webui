@@ -63,6 +63,11 @@ def me(user: User = Depends(get_current_user)):
     return _auth_user(user)
 
 
+@router.get("/check")
+def auth_check(_: User = Depends(get_current_user)):
+    return Response(status_code=200)
+
+
 @router.put("/password", dependencies=[Depends(csrf_protect)])
 def change_admin_password(
     payload: AdminPasswordChange,

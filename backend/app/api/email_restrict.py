@@ -1,15 +1,24 @@
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, field_validator
 
 from app.api.deps import csrf_protect, get_current_user
 from app.services import email_restrict
 
 router = APIRouter(prefix="/email-restrict", tags=["email-restrict"])
 
+_VALID_DIRECTIONS = {"send", "receive"}
+
 
 class RestrictionPayload(BaseModel):
-    email: str
+    email: EmailStr
     direction: str
+
+    @field_validator("direction")
+    @classmethod
+    def validate_direction(cls, v: str) -> str:
+        if v not in _VALID_DIRECTIONS:
+            raise ValueError(f"direction must be one of: {', '.join(_VALID_DIRECTIONS)}")
+        return v
 
 
 @router.get("")
