@@ -17,6 +17,20 @@ service = DkimService()
 
 @router.get("")
 def list_keys(db: Session = Depends(get_db), _=Depends(get_current_user)):
+    try:
+        discovered = service.scan_filesystem()
+        fs_index = {(d["domain"], d["selector"]): d["dns_record"] for d in discovered}
+        for key in db.query(DkimKey).all():
+            real = fs_index.get((key.domain, key.selector))
+            if real and real != key.dns_record:
+                key.dns_record = real
+                logger.info("Auto-synced DKIM record for %s (selector=%s)", key.domain, key.selector)
+        for (domain, selector), dns_record in fs_index.items():
+            if not db.query(DkimKey).filter(DkimKey.domain == domain, DkimKey.selector == selector).first():
+                db.add(DkimKey(domain=domain, selector=selector, dns_record=dns_record))
+        db.commit()
+    except Exception as exc:
+        logger.debug("DKIM auto-sync skipped: %s", exc)
     keys = db.query(DkimKey).order_by(DkimKey.domain, DkimKey.selector).all()
     try:
         active = service.read_signing_conf()
@@ -111,6 +125,10 @@ def delete_key(domain: str, selector: str = "dkim", db: Session = Depends(get_db
 def generate_key(payload: DkimGenerate, db: Session = Depends(get_db), _=Depends(get_current_user)):
     try:
         domain, selector = validate_names(payload.domain, payload.selector)
+        try:
+            service.delete(domain, selector)
+        except DkimError:
+            pass
         dns_record = service.generate(domain, selector, payload.bits)
     except DkimError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
