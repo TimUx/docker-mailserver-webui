@@ -4,7 +4,7 @@ import { api, csrfHeaders } from '../api/client';
 import {
   IconDashboard, IconUsers, IconGlobe, IconForward, IconKey, IconCompass,
   IconSmartphone, IconActivity, IconShield, IconBarChart, IconRelay, IconSlash, IconInbox, IconSync, IconArchive,
-  IconFile, IconSettings, IconMail, IconRefresh, IconLogout, IconMoon, IconSun,
+  IconFile, IconSettings, IconMail, IconRefresh, IconLogout, IconMoon, IconSun, IconFilter,
   FlagEN, FlagDE, FlagES,
 } from '../components/Icons';
 import { Logo } from '../components/Logo';
@@ -56,6 +56,7 @@ export function AppLayout() {
     ['/relay', <IconRelay size={16} />, t.nav.relay],
     ['/restrictions', <IconSlash size={16} />, t.nav.restrictions],
     ['/mail-stats', <IconBarChart size={16} />, t.nav.mail_stats],
+    ['/rspamd', <IconFilter size={16} />, t.nav.rspamd],
     ['/queue', <IconInbox size={16} />, t.nav.mail_queue],
     ['/imapsync', <IconSync size={16} />, t.nav.imapsync],
     ['/backup', <IconArchive size={16} />, t.nav.backup],

@@ -21,6 +21,7 @@ import { LoginPage } from './pages/LoginPage';
 import { LogsPage } from './pages/LogsPage';
 import { MailProfilePage } from './pages/MailProfilePage';
 import { ObservabilityPage } from './pages/ObservabilityPage';
+import { RspamdPage } from './pages/RspamdPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 function getCsrfCookie(name: string): string | undefined {
@@ -72,6 +73,7 @@ export function App() {
         <Route path="restrictions" element={<RestrictionsPage />} />
         <Route path="mail-stats" element={<MailStatsPage />} />
 
+        <Route path="rspamd" element={<RspamdPage />} />
         <Route path="queue" element={<MailQueuePage />} />
         <Route path="backup" element={<BackupPage />} />
         <Route path="logs" element={<LogsPage />} />
