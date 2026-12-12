@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../api/client';
+import { api, extractDetail } from '../api/client';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
 
@@ -14,23 +14,21 @@ type ClientInfo = {
   instructions?: string;
 };
 
+type ProtocolInfo = { host: string; port: number; security: string; username: string };
+
 type ProfileResult = {
   domain: string;
   hostname: string;
-  imap: { host: string; port: number; security: string; username: string };
-  pop3: { host: string; port: number; security: string; username: string };
-  smtp: { host: string; port: number; security: string; username: string };
+  protocols_enabled: { imap: boolean; pop3: boolean };
+  imap?: ProtocolInfo;
+  pop3?: ProtocolInfo;
+  smtp: ProtocolInfo;
   clients: Record<string, ClientInfo>;
 };
 
 type Domain = { domain: string; description: string; managed: boolean };
 
-const CLIENT_ICONS: Record<string, string> = {
-  thunderbird: '🦅',
-  outlook: '📧',
-  android: '🤖',
-  ios: '🍎',
-};
+const CLIENT_ICONS: Record<string, string> = {};
 
 export function MailProfilePage() {
   const [domains, setDomains] = useState<Domain[]>([]);
@@ -59,7 +57,7 @@ export function MailProfilePage() {
       const r = await api.get(`/mail-profile/${domainName.trim()}`, { params });
       setResult(r.data);
     } catch (e: any) {
-      setError(e?.response?.data?.detail ?? t.mail_profiles.failed_generate);
+      setError(extractDetail(e, t.mail_profiles.failed_generate));
     } finally {
       setLoading(false);
     }
@@ -144,8 +142,8 @@ export function MailProfilePage() {
               </tr>
             </thead>
             <tbody>
-              {serverRow(t.mail_profiles.imap_receive, result.imap)}
-              {serverRow(t.mail_profiles.pop3_receive, result.pop3)}
+              {result.imap && serverRow(t.mail_profiles.imap_receive, result.imap)}
+              {result.pop3 && serverRow(t.mail_profiles.pop3_receive, result.pop3)}
               {serverRow(t.mail_profiles.smtp_send, result.smtp)}
             </tbody>
           </table>
@@ -155,7 +153,7 @@ export function MailProfilePage() {
             {Object.entries(result.clients).map(([key, client]) => (
               <div key={key} className="stat-card" style={{ textAlign: 'left' }}>
                 <div style={{ fontSize: '1.3rem', marginBottom: '.3rem' }}>
-                  {CLIENT_ICONS[key] ?? '📬'} {client.name}
+                  {CLIENT_ICONS[key] ?? ''} {client.name}
                 </div>
                 {client.protocol && (
                   <div style={{ fontSize: '.8rem', opacity: .7, marginBottom: '.25rem' }}>{t.mail_profiles.protocol}: {client.protocol}</div>

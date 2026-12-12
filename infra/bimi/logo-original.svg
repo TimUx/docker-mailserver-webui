@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>Logo de la Marca</title>
+  <defs>
+    
+    <linearGradient id="grad1" gradientUnits="userSpaceOnUse" x1="126" y1="440" x2="340" y2="810">
+      <stop offset="0" stop-color="#D7EFF7" />
+      <stop offset="0.5" stop-color="#A6D9EA" />
+      <stop offset="1" stop-color="#76BBD5" />
+    </linearGradient>
+
+    
+    <linearGradient id="grad2" gradientUnits="userSpaceOnUse" x1="312" y1="546" x2="410" y2="863">
+      <stop offset="0" stop-color="#5ED3E4" />
+      <stop offset="0.55" stop-color="#27A7CC" />
+      <stop offset="1" stop-color="#0E7AA7" />
+    </linearGradient>
+
+    
+    <linearGradient id="grad3" gradientUnits="userSpaceOnUse" x1="373" y1="145" x2="594" y2="549">
+      <stop offset="0" stop-color="#BCE3F0" />
+      <stop offset="0.5" stop-color="#87C9DF" />
+      <stop offset="1" stop-color="#58A9C7" />
+    </linearGradient>
+
+    
+    <linearGradient id="grad4" gradientUnits="userSpaceOnUse" x1="533" y1="145" x2="737" y2="549">
+      <stop offset="0" stop-color="#0089C4" />
+      <stop offset="0.55" stop-color="#0073AB" />
+      <stop offset="1" stop-color="#00588A" />
+    </linearGradient>
+
+    
+    <linearGradient id="grad5" gradientUnits="userSpaceOnUse" x1="455" y1="695" x2="945" y2="695">
+      <stop offset="0" stop-color="#45C2DA" />
+      <stop offset="0.45" stop-color="#1A9AC4" />
+      <stop offset="1" stop-color="#026E9F" />
+    </linearGradient>
+
+    
+    <linearGradient id="grad6" gradientUnits="userSpaceOnUse" x1="385" y1="852" x2="805" y2="852">
+      <stop offset="0" stop-color="#3AB7D2" />
+      <stop offset="0.45" stop-color="#128DB9" />
+      <stop offset="1" stop-color="#016291" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="1000" height="1000" fill="#FFFFFF" />
+
+  
+  <g>
+    <polygon points="351,238 411,379 182,912 55,912" fill="url(#grad1)" stroke="#235E7A" stroke-width="2" stroke-linejoin="round" />
+    <polygon points="351,238 351,260 72,901 55,912" fill="#EBF8FC" />
+    <polygon points="351,238 411,379 398,379 351,260" fill="#DFF4FA" />
+    <polygon points="411,379 182,912 174,901 398,379" fill="#518EA9" />
+    <polygon points="55,912 182,912 174,901 72,901" fill="#3D7792" />
+  </g>
+
+  
+  <g>
+    <polygon points="430,425 493,572 347,912 215,912" fill="url(#grad2)" stroke="#0B4766" stroke-width="2" stroke-linejoin="round" />
+    <polygon points="430,425 430,448 232,901 215,912" fill="#89E2F3" />
+    <polygon points="430,425 493,572 480,572 430,448" fill="#92E6F6" />
+    <polygon points="493,572 347,912 339,901 480,572" fill="#0B597E" />
+    <polygon points="215,912 347,912 339,901 232,901" fill="#074463" />
+  </g>
+
+  
+  <g>
+    <polygon points="326,95 426,95 641,599 541,599" fill="url(#grad3)" stroke="#235E7A" stroke-width="2" stroke-linejoin="round" />
+    <polygon points="326,95 426,95 418,106 342,106" fill="#F4FBFE" />
+    <polygon points="326,95 541,599 549,588 342,106" fill="#CBEBF6" />
+    <polygon points="426,95 641,599 625,588 418,106" fill="#4B8FA9" />
+    <polygon points="541,599 641,599 625,588 549,588" fill="#31708A" />
+  </g>
+
+  
+  <g>
+    <polygon points="465,95 592,95 805,599 676,599" fill="url(#grad4)" stroke="#053854" stroke-width="2" stroke-linejoin="round" />
+    <polygon points="465,95 592,95 584,106 481,106" fill="#5AC7F4" />
+    <polygon points="465,95 676,599 684,588 481,106" fill="#2EAAE0" />
+    <polygon points="592,95 805,599 789,588 584,106" fill="#014166" />
+    <polygon points="676,599 805,599 789,588 684,588" fill="#01314E" />
+  </g>
+
+  
+  <g>
+    <polygon points="508,634 945,634 892,756 455,756" fill="url(#grad5)" stroke="#063F5C" stroke-width="2" stroke-linejoin="round" />
+    <polygon points="508,634 945,634 929,645 516,645" fill="#6BD1EA" />
+    <polygon points="508,634 455,756 471,745 516,645" fill="#58CFE9" />
+    <polygon points="945,634 892,756 884,745 929,645" fill="#01476B" />
+    <polygon points="455,756 892,756 884,745 471,745" fill="#0A5478" />
+  </g>
+
+  
+  <g>
+    <polygon points="438,792 805,792 752,912 385,912" fill="url(#grad6)" stroke="#063F5C" stroke-width="2" stroke-linejoin="round" />
+    <polygon points="438,792 805,792 789,803 446,803" fill="#65C9E3" />
+    <polygon points="438,792 385,912 401,901 446,803" fill="#53C5E1" />
+    <polygon points="805,792 752,912 744,901 789,803" fill="#014062" />
+    <polygon points="385,912 752,912 744,901 401,901" fill="#084C6F" />
+  </g>
+</svg>

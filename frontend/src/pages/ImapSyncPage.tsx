@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, csrfHeaders } from '../api/client';
+import { IconEdit, IconPlay, IconTrash } from '../components/Icons';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -295,14 +296,14 @@ export function ImapSyncPage() {
                     {j.last_message ?? '-'}
                   </td>
                   <td style={{ padding: '.4rem' }}>
-                    <button onClick={() => openEdit(j)}>✏️</button>
+                    <button onClick={() => openEdit(j)} title={t.imapsync.edit_job}><IconEdit size={14} /></button>
                     <button
                       onClick={() => runNow(j.id)}
                       disabled={isRunning}
                       style={{ marginLeft: '.25rem' }}
                       title={t.imapsync.run_now}
-                    >▶</button>
-                    <button onClick={() => remove(j.id)} style={{ marginLeft: '.25rem' }}>🗑️</button>
+                    ><IconPlay size={14} /></button>
+                    <button onClick={() => remove(j.id)} style={{ marginLeft: '.25rem', color: '#ef4444' }} title={t.common.delete}><IconTrash size={14} /></button>
                   </td>
                 </tr>
               );

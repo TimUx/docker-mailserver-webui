@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, csrfHeaders } from '../api/client';
+import { api, csrfHeaders, extractDetail } from '../api/client';
 import { useAuth } from '../contexts/auth';
+import { useToast } from '../components/Toast';
+import { IconEye, IconEyeOff } from '../components/Icons';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
 
@@ -27,7 +29,7 @@ const LABELS: Record<string, string> = {
 const PASSWORD_FIELDS = new Set(['rspamd_controller_password']);
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
-type SettingsTab = 'app' | 'email' | 'password';
+type SettingsTab = 'app' | 'email' | 'password' | 'totp' | 'dovecot_master';
 
 // ── DMS env types ──────────────────────────────────────────────────────────
 type DmsEnvField = {
@@ -48,7 +50,13 @@ export function SettingsPage() {
   const [pwState, setPwState] = useState<SaveState>('idle');
   const [pwError, setPwError] = useState('');
   const [showPwFields, setShowPwFields] = useState<Record<string, boolean>>({});
+  const [totpSetup, setTotpSetup] = useState<{ secret: string; qr_code: string } | null>(null);
+  const [totpCode, setTotpCode] = useState('');
+  const [totpVerifying, setTotpVerifying] = useState(false);
   const csrf = useAuth((s) => s.csrfToken);
+  const user = useAuth((s) => s.user);
+  const setAuth = useAuth((s) => s.setAuth);
+  const toast = useToast((s) => s.add);
   const { t } = useTranslation();
 
   // DMS env state
@@ -57,6 +65,53 @@ export function SettingsPage() {
   const [dmsEnvPath, setDmsEnvPath] = useState('');
   const [dmsEnvSaveState, setDmsEnvSaveState] = useState<SaveState>('idle');
   const [dmsEnvError, setDmsEnvError] = useState('');
+
+  // Dovecot master users state
+  const [masterUsers, setMasterUsers] = useState<string[]>([]);
+  const [masterLoading, setMasterLoading] = useState(true);
+  const [masterError, setMasterError] = useState('');
+  const [masterToast, setMasterToast] = useState('');
+  const [masterUsername, setMasterUsername] = useState('');
+  const [masterPassword, setMasterPassword] = useState('');
+  const [masterAdding, setMasterAdding] = useState(false);
+  const [masterEditUser, setMasterEditUser] = useState('');
+  const [masterEditPass, setMasterEditPass] = useState('');
+  const [masterUpdating, setMasterUpdating] = useState(false);
+
+  const loadMasterUsers = useCallback(() => {
+    setMasterLoading(true);
+    api.get('/dovecot-master')
+      .then((r) => { setMasterUsers(r.data.users); setMasterError(''); })
+      .catch(() => setMasterError(t.dovecot_master.failed_load))
+      .finally(() => setMasterLoading(false));
+  }, [t]);
+
+  const masterFlash = (msg: string) => { setMasterToast(msg); setTimeout(() => setMasterToast(''), 3000); };
+
+  const handleMasterAdd = () => {
+    if (!masterUsername.trim() || !masterPassword.trim()) return;
+    setMasterAdding(true);
+    api.post('/dovecot-master', { username: masterUsername.trim(), password: masterPassword.trim() }, { headers: csrfHeaders(csrf) })
+      .then(() => { masterFlash(t.dovecot_master.added); setMasterUsername(''); setMasterPassword(''); loadMasterUsers(); })
+      .catch(() => masterFlash(t.dovecot_master.failed_add))
+      .finally(() => setMasterAdding(false));
+  };
+
+  const handleMasterUpdate = () => {
+    if (!masterEditUser || !masterEditPass.trim()) return;
+    setMasterUpdating(true);
+    api.put('/dovecot-master', { username: masterEditUser, password: masterEditPass.trim() }, { headers: csrfHeaders(csrf) })
+      .then(() => { masterFlash(t.dovecot_master.updated); setMasterEditUser(''); setMasterEditPass(''); })
+      .catch(() => masterFlash(t.dovecot_master.failed_update))
+      .finally(() => setMasterUpdating(false));
+  };
+
+  const handleMasterDelete = (u: string) => {
+    if (!confirm(t.dovecot_master.delete_confirm(u))) return;
+    api.delete('/dovecot-master', { data: { username: u }, headers: csrfHeaders(csrf) })
+      .then(() => { masterFlash(t.dovecot_master.deleted); loadMasterUsers(); })
+      .catch(() => masterFlash(t.dovecot_master.failed_delete));
+  };
 
   const load = useCallback(() => {
     api.get('/settings/').then((r) => setSettings(r.data)).catch(() => undefined);
@@ -68,7 +123,8 @@ export function SettingsPage() {
         setDmsEnvError('');
       })
       .catch(() => setDmsEnvError('Could not read mailserver.env — make sure the path is correct and the file is mounted into the container.'));
-  }, []);
+    loadMasterUsers();
+  }, [loadMasterUsers]);
 
   useEffect(() => { load(); }, [load]);
   useRefreshListener(load);
@@ -123,10 +179,47 @@ export function SettingsPage() {
     return acc;
   }, {});
 
+  const setupTotp = async () => {
+    try {
+      const { data } = await api.post('/auth/totp/setup', {}, { headers: csrfHeaders(csrf) });
+      setTotpSetup(data);
+      setTotpCode('');
+    } catch (e: any) {
+      toast(extractDetail(e, t.settings.totp_setup_failed));
+    }
+  };
+
+  const verifyTotp = async () => {
+    setTotpVerifying(true);
+    try {
+      await api.post('/auth/totp/verify', { code: totpCode }, { headers: csrfHeaders(csrf) });
+      toast(t.settings.totp_enabled);
+      setTotpSetup(null);
+      setTotpCode('');
+      if (user && csrf) setAuth({ ...user, totp_enabled: true }, csrf);
+    } catch (e: any) {
+      toast(extractDetail(e, t.settings.totp_invalid_code));
+    } finally {
+      setTotpVerifying(false);
+    }
+  };
+
+  const disableTotp = async () => {
+    try {
+      await api.post('/auth/totp/disable', {}, { headers: csrfHeaders(csrf) });
+      toast(t.settings.totp_disabled);
+      if (user && csrf) setAuth({ ...user, totp_enabled: false }, csrf);
+    } catch (e: any) {
+      toast(extractDetail(e, t.common.save_failed));
+    }
+  };
+
   const TABS: { key: SettingsTab; label: string }[] = [
     { key: 'app', label: t.settings.app_tab },
     { key: 'email', label: t.settings.email_tab },
+    { key: 'dovecot_master', label: t.settings.dovecot_master_tab },
     { key: 'password', label: t.settings.password_tab },
+    { key: 'totp', label: t.settings.totp_tab },
   ];
 
   return (
@@ -135,13 +228,13 @@ export function SettingsPage() {
 
       {/* Tab navigation */}
       <div className="domain-tabs" style={{ marginTop: '.75rem' }}>
-        {TABS.map((t) => (
+        {TABS.map((tab) => (
           <button
-            key={t.key}
-            className={`domain-tab${activeTab === t.key ? ' active' : ''}`}
-            onClick={() => setActiveTab(t.key)}
+            key={tab.key}
+            className={`domain-tab${activeTab === tab.key ? ' active' : ''}`}
+            onClick={() => setActiveTab(tab.key)}
           >
-            {t.label}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -150,11 +243,11 @@ export function SettingsPage() {
       {activeTab === 'app' && (
         <>
           <p>{t.settings.app_desc}</p>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="settings-form" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <tbody>
               {Object.entries(LABELS).map(([key, label]) => (
                 <tr key={key} style={{ borderBottom: '1px solid var(--border)' }}>
-                  <td style={{ padding: '.5rem .75rem .5rem 0', whiteSpace: 'nowrap', opacity: .75, width: '40%' }}>
+                  <td style={{ padding: '.5rem .75rem .5rem 0', opacity: .75, width: '40%' }}>
                     <label htmlFor={key}>{label}</label>
                   </td>
                   <td style={{ padding: '.5rem 0' }}>
@@ -173,7 +266,7 @@ export function SettingsPage() {
                           onClick={() => setShowPwFields((prev) => ({ ...prev, [key]: !prev[key] }))}
                           style={{ flexShrink: 0 }}
                         >
-                          {showPwFields[key] ? '🙈' : '👁'}
+                          {showPwFields[key] ? <IconEyeOff size={14} /> : <IconEye size={14} />}
                         </button>
                       )}
                     </div>
@@ -197,19 +290,19 @@ export function SettingsPage() {
         <>
           <p style={{ fontSize: '.9rem', opacity: .8 }}>{t.settings.email_desc(dmsEnvPath || 'mailserver.env')}</p>
           {dmsEnvError && (
-            <p style={{ color: 'var(--color-warn, #f59e0b)', fontSize: '.9rem' }}>⚠ {dmsEnvError}</p>
+            <p style={{ color: 'var(--color-warn, #f59e0b)', fontSize: '.9rem' }}>{dmsEnvError}</p>
           )}
 
           {Object.entries(dmsGroups).map(([group, fields]) => (
             <div key={group} style={{ marginBottom: '1.25rem' }}>
               <h3 style={{ marginBottom: '.5rem', fontSize: '1rem', opacity: .85 }}>{group}</h3>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <table className="settings-form" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <tbody>
                   {fields.map((field) => {
                     const value = dmsEnvValues[field.key] ?? field.default;
                     return (
                       <tr key={field.key} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '.4rem .75rem .4rem 0', whiteSpace: 'nowrap', opacity: .75, width: '40%' }}>
+                        <td style={{ padding: '.4rem .75rem .4rem 0', opacity: .75, width: '40%' }}>
                           <label htmlFor={`dmsenv-${field.key}`}>{field.label}</label>
                           <span style={{ marginLeft: '.4rem', fontSize: '.75rem', opacity: .55, fontFamily: 'monospace' }}>
                             {field.key}
@@ -262,6 +355,92 @@ export function SettingsPage() {
         </>
       )}
 
+      {/* ── Dovecot Master Users ──────────────────────────────────────────── */}
+      {activeTab === 'dovecot_master' && (
+        <>
+          <p style={{ fontSize: '.9rem', opacity: .8 }}>{t.dovecot_master.desc}</p>
+
+          {masterToast && <div className="toast">{masterToast}</div>}
+
+          <div className="card" style={{ marginBottom: 16 }}>
+            <h3 style={{ margin: '0 0 12px' }}>{t.dovecot_master.add_user}</h3>
+            <div className="form-row">
+              <input
+                placeholder={t.dovecot_master.username_ph}
+                value={masterUsername}
+                onChange={(e) => setMasterUsername(e.target.value)}
+              />
+              <input
+                type="password"
+                placeholder={t.dovecot_master.password_ph}
+                value={masterPassword}
+                onChange={(e) => setMasterPassword(e.target.value)}
+              />
+              <button className="btn-primary" onClick={handleMasterAdd} disabled={masterAdding || !masterUsername.trim() || !masterPassword.trim()}>
+                {masterAdding ? t.common.loading : t.common.add}
+              </button>
+            </div>
+          </div>
+
+          {masterError && <p className="error-text">{masterError}</p>}
+          {masterLoading && <p>{t.common.loading}</p>}
+
+          {!masterLoading && masterUsers.length === 0 && !masterError && (
+            <p className="muted">{t.dovecot_master.no_users}</p>
+          )}
+
+          {masterUsers.length > 0 && (
+            <div className="card">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{t.dovecot_master.username}</th>
+                    <th style={{ width: 220 }}>{t.common.actions}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {masterUsers.map((u) => (
+                    <tr key={u}>
+                      <td><strong>{u}</strong></td>
+                      <td>
+                        <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                          {masterEditUser === u ? (
+                            <>
+                              <input
+                                type="password"
+                                placeholder={t.dovecot_master.new_password_ph}
+                                value={masterEditPass}
+                                onChange={(e) => setMasterEditPass(e.target.value)}
+                                style={{ width: 140 }}
+                              />
+                              <button className="btn-sm" onClick={handleMasterUpdate} disabled={masterUpdating || !masterEditPass.trim()}>
+                                {masterUpdating ? '…' : t.common.save}
+                              </button>
+                              <button className="btn-sm" onClick={() => { setMasterEditUser(''); setMasterEditPass(''); }}>
+                                {t.common.cancel}
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button className="btn-sm" onClick={() => { setMasterEditUser(u); setMasterEditPass(''); }}>
+                                {t.dovecot_master.change_password}
+                              </button>
+                              <button className="btn-danger-sm" onClick={() => handleMasterDelete(u)}>
+                                {t.common.delete}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+
       {/* ── Change Admin Password ────────────────────────────────────────── */}
       {activeTab === 'password' && (
         <>
@@ -289,6 +468,49 @@ export function SettingsPage() {
               {pwState === 'error' && <span style={{ color: 'var(--color-warn, #f59e0b)' }}>✘ {pwError}</span>}
             </div>
           </div>
+        </>
+      )}
+
+      {/* ── Two-Factor Authentication (TOTP) ────────────────────────────── */}
+      {activeTab === 'totp' && (
+        <>
+          <p style={{ fontSize: '.9rem', opacity: .8 }}>{t.settings.totp_desc}</p>
+          {user?.totp_enabled ? (
+            <div>
+              <p style={{ color: 'var(--color-ok, #22c55e)', fontWeight: 600, marginBottom: '1rem' }}>
+                {t.settings.totp_active}
+              </p>
+              <button onClick={disableTotp} style={{ background: '#ef4444', color: '#fff' }}>
+                {t.settings.totp_disable}
+              </button>
+            </div>
+          ) : totpSetup ? (
+            <div style={{ maxWidth: '360px' }}>
+              <p style={{ fontSize: '.9rem', marginBottom: '.75rem' }}>{t.settings.totp_scan_qr}</p>
+              <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                <img src={totpSetup.qr_code} alt="TOTP QR Code" style={{ maxWidth: '200px', borderRadius: '.5rem' }} />
+              </div>
+              <p style={{ fontSize: '.8rem', opacity: .7, wordBreak: 'break-all', marginBottom: '1rem', fontFamily: 'monospace' }}>
+                {t.settings.totp_manual_key}: {totpSetup.secret}
+              </p>
+              <div className="row" style={{ gap: '.5rem' }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="000000"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  style={{ flex: 1 }}
+                />
+                <button onClick={verifyTotp} disabled={totpVerifying || totpCode.length !== 6}>
+                  {totpVerifying ? t.common.loading : t.settings.totp_verify}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button onClick={setupTotp}>{t.settings.totp_setup}</button>
+          )}
         </>
       )}
     </div>
