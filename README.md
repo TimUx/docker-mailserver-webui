@@ -7,6 +7,7 @@
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/Frontend-React_+_TypeScript-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![DMS v16+](https://img.shields.io/badge/DMS-v16_%7C_v17-green)](https://github.com/docker-mailserver/docker-mailserver)
+[![Multi-arch](https://img.shields.io/badge/Arch-amd64_%7C_arm64-orange)](https://github.com/SurMod/docker-mailserver-webui/pkgs/container/docker-mailserver-webui)
 
 <p align="center">
   <img src="docs/screenshots/01-login.png" alt="Login" width="80%">
@@ -119,9 +120,9 @@ See the [Wiki](../../wiki) for full configuration reference.
 
 | Layer | Technology |
 |-------|-----------|
-| **Container** | Single image — backend + frontend bundled |
-| **Backend** | Python · FastAPI · SQLAlchemy · Pydantic |
-| **Frontend** | React · TypeScript · Vite · served by Nginx |
+| **Container** | Single image — backend + frontend bundled · **amd64 + arm64** |
+| **Backend** | Python 3.12 · FastAPI · SQLAlchemy · Pydantic |
+| **Frontend** | React · TypeScript · Vite (Node 24) · served by Nginx |
 | **Database** | SQLite (default) · PostgreSQL (optional) |
 | **Integrations** | docker-mailserver · Rspamd · Redis/Valkey · ClamAV |
 
