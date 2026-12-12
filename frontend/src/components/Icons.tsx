@@ -34,6 +34,10 @@ export const IconEdit = ({ size }: P) => <svg {...s(size)}><path d="M11 4H4a2 2 
 export const IconCopy = ({ size }: P) => <svg {...s(size)}><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>;
 export const IconDownload = ({ size }: P) => <svg {...s(size)}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>;
 export const IconPlay = ({ size }: P) => <svg {...s(size)}><polygon points="5 3 19 12 5 21 5 3"/></svg>;
+export const IconMaximize = ({ size }: P) => <svg {...s(size)}><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>;
+export const IconMinimize = ({ size }: P) => <svg {...s(size)}><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>;
+export const IconWrapText = ({ size }: P) => <svg {...s(size)}><line x1="3" y1="6" x2="21" y2="6"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><polyline points="16 16 14 18 16 20"/><line x1="3" y1="18" x2="10" y2="18"/></svg>;
+export const IconClock = ({ size }: P) => <svg {...s(size)}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
 
 // ── Country flags (inline SVG, no emoji dependency) ──
 export const FlagEN = ({ size = 20 }: { size?: number }) => (

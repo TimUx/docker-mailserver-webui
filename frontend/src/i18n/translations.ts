@@ -309,6 +309,15 @@ export type Translations = {
     auto_scroll: string;
     scroll_top: string;
     scroll_bottom: string;
+    download: string;
+    copy: string;
+    copied: string;
+    word_wrap: string;
+    auto_refresh: string;
+    auto_refresh_off: string;
+    fullscreen: string;
+    exit_fullscreen: string;
+    sec_fmt: (n: number) => string;
   };
   settings: {
     title: string;
