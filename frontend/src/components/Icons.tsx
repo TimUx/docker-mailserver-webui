@@ -123,6 +123,12 @@ export const FlagKO = ({ size = 20 }: { size?: number }) => (
     <circle cx="30" cy="18" r="9" fill="#CD2E3A"/>
     <path d="M30 18a4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0 9z" fill="#0047A0"/>
     <path d="M30 18a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0-9z" fill="#0047A0"/>
+    <g stroke="#000" strokeWidth="2.2" strokeLinecap="round">
+      <line x1="8" y1="6" x2="16" y2="12"/><line x1="10" y1="4" x2="18" y2="10"/>
+      <line x1="44" y1="24" x2="52" y2="30"/><line x1="42" y1="26" x2="50" y2="32"/>
+      <line x1="44" y1="6" x2="52" y2="12"/><line x1="42" y1="4" x2="50" y2="10"/>
+      <line x1="8" y1="24" x2="16" y2="30"/><line x1="10" y1="26" x2="18" y2="32"/>
+    </g>
   </svg>
 );
 export const FlagAR = ({ size = 20 }: { size?: number }) => (

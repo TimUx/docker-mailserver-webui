@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../api/client';
@@ -7,8 +7,51 @@ import { useAuth } from '../contexts/auth';
 import { IconEye, IconEyeOff, FlagEN, FlagDE, FlagES, FlagFR, FlagIT, FlagPT, FlagNL, FlagPL, FlagRU, FlagZH, FlagJA, FlagKO, FlagAR, FlagTR } from '../components/Icons';
 import { useTranslation, type Locale } from '../i18n';
 
-const FLAG_COMPONENTS: Record<Locale, React.FC<{ size?: number }>> = { en: FlagEN, de: FlagDE, es: FlagES, fr: FlagFR, it: FlagIT, pt: FlagPT, nl: FlagNL, pl: FlagPL, ru: FlagRU, zh: FlagZH, ja: FlagJA, ko: FlagKO, ar: FlagAR, tr: FlagTR };
-const LOCALES: Locale[] = ['en', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'pl', 'ru', 'zh', 'ja', 'ko', 'ar', 'tr'];
+const LANG_LIST: [Locale, React.FC<{ size?: number }>, string][] = [
+  ['en', FlagEN, 'English'], ['de', FlagDE, 'Deutsch'], ['es', FlagES, 'Español'],
+  ['fr', FlagFR, 'Français'], ['it', FlagIT, 'Italiano'], ['pt', FlagPT, 'Português'],
+  ['nl', FlagNL, 'Nederlands'], ['pl', FlagPL, 'Polski'], ['ru', FlagRU, 'Русский'],
+  ['zh', FlagZH, '中文'], ['ja', FlagJA, '日本語'], ['ko', FlagKO, '한국어'],
+  ['ar', FlagAR, 'العربية'], ['tr', FlagTR, 'Türkçe'],
+];
+
+function LoginLangDropdown({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const current = LANG_LIST.find(([c]) => c === locale)!;
+  const CurrentFlag = current[1];
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+
+  return (
+    <div className="login-lang-dropdown" ref={ref}>
+      <button className="lang-dropdown-toggle" onClick={() => setOpen(!open)} title={current[2]}>
+        <CurrentFlag size={24} />
+        <span className="lang-dropdown-code">{locale.toUpperCase()}</span>
+        <span className="lang-dropdown-arrow">{open ? '▲' : '▼'}</span>
+      </button>
+      {open && (
+        <div className="lang-dropdown-menu">
+          {LANG_LIST.map(([code, Flag, label]) => (
+            <button
+              key={code}
+              className={`lang-dropdown-item${locale === code ? ' active' : ''}`}
+              onClick={() => { setLocale(code); setOpen(false); }}
+            >
+              <Flag size={20} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function getCurrentTheme(): 'dark' | 'light' {
   return (document.body.dataset.theme as 'dark' | 'light') || 'dark';
@@ -72,22 +115,7 @@ export function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-lang-bar">
-        {LOCALES.map((l) => {
-          const Flag = FLAG_COMPONENTS[l];
-          return (
-            <button
-              key={l}
-              className={`login-lang-btn${locale === l ? ' active' : ''}`}
-              onClick={() => setLocale(l)}
-              aria-label={l.toUpperCase()}
-              title={l.toUpperCase()}
-            >
-              <Flag size={24} />
-            </button>
-          );
-        })}
-      </div>
+      <LoginLangDropdown locale={locale} setLocale={setLocale} />
       <div className="login-card">
         <div className="login-header">
           <div className="login-logo"><Logo size={72} theme={theme} /></div>

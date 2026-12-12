@@ -26,6 +26,52 @@ function toggleTheme(theme: Theme): Theme {
   return theme === 'dark' ? 'light' : 'dark';
 }
 
+const LANG_LIST: [Locale, React.FC<{ size?: number }>, string][] = [
+  ['en', FlagEN, 'English'], ['de', FlagDE, 'Deutsch'], ['es', FlagES, 'Español'],
+  ['fr', FlagFR, 'Français'], ['it', FlagIT, 'Italiano'], ['pt', FlagPT, 'Português'],
+  ['nl', FlagNL, 'Nederlands'], ['pl', FlagPL, 'Polski'], ['ru', FlagRU, 'Русский'],
+  ['zh', FlagZH, '中文'], ['ja', FlagJA, '日本語'], ['ko', FlagKO, '한국어'],
+  ['ar', FlagAR, 'العربية'], ['tr', FlagTR, 'Türkçe'],
+];
+
+function LangDropdown({ locale, setLocale }: { locale: Locale; setLocale: (l: Locale) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const current = LANG_LIST.find(([c]) => c === locale)!;
+  const CurrentFlag = current[1];
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+
+  return (
+    <div className="lang-dropdown" ref={ref}>
+      <button className="lang-dropdown-toggle" onClick={() => setOpen(!open)} title={current[2]}>
+        <CurrentFlag size={22} />
+        <span className="lang-dropdown-code">{locale.toUpperCase()}</span>
+        <span className="lang-dropdown-arrow">{open ? '▲' : '▼'}</span>
+      </button>
+      {open && (
+        <div className="lang-dropdown-menu">
+          {LANG_LIST.map(([code, Flag, label]) => (
+            <button
+              key={code}
+              className={`lang-dropdown-item${locale === code ? ' active' : ''}`}
+              onClick={() => { setLocale(code); setOpen(false); }}
+            >
+              <Flag size={20} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AppLayout() {
   const location = useLocation();
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
@@ -108,25 +154,13 @@ export function AppLayout() {
       <aside className={`sidebar${menuOpen ? ' open' : ''}`}>
         <div className="sidebar-top">
           <div className="sidebar-brand">
-            <Logo size={32} theme={theme} />
+            <Logo size={48} theme={theme} />
             <h2>{t.sidebar.title}</h2>
           </div>
           <button className="close-menu" onClick={() => setMenuOpen(false)} aria-label="Close">&times;</button>
         </div>
         <div className="sidebar-controls">
-          <div className="lang-flags">
-            {([['en', FlagEN], ['de', FlagDE], ['es', FlagES], ['fr', FlagFR], ['it', FlagIT], ['pt', FlagPT], ['nl', FlagNL], ['pl', FlagPL], ['ru', FlagRU], ['zh', FlagZH], ['ja', FlagJA], ['ko', FlagKO], ['ar', FlagAR], ['tr', FlagTR]] as const).map(([code, Flag]) => (
-              <button
-                key={code}
-                className={`lang-flag-btn${locale === code ? ' active' : ''}`}
-                onClick={() => setLocale(code as Locale)}
-                aria-label={code.toUpperCase()}
-                title={code.toUpperCase()}
-              >
-                <Flag size={22} />
-              </button>
-            ))}
-          </div>
+          <LangDropdown locale={locale} setLocale={setLocale} />
           <button className="sidebar-ctrl-btn" onClick={() => setTheme((previous) => toggleTheme(previous))} title={theme === 'dark' ? t.sidebar.dark : t.sidebar.light}>
             {theme === 'dark' ? <IconMoon size={16} /> : <IconSun size={16} />}
           </button>
