@@ -30,7 +30,23 @@ done
 echo "ok: healthy with an unresolvable RSPAMD_WEB_HOST"
 expect 200 http://127.0.0.1/health
 expect 200 http://127.0.0.1/
-expect 502 http://127.0.0.1/rspamd-ui/
+expect 401 http://127.0.0.1/rspamd-ui/
+
+# Login to get a session cookie (auth_request protects /rspamd-ui/)
+docker exec "$id" curl -s -o /dev/null -c /tmp/cookies \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@example.com","password":"ChangeMe123!"}' \
+  http://127.0.0.1/api/auth/login \
+  || fail "login failed"
+echo "ok: logged in"
+
+acode() { docker exec "$id" curl -s -o /dev/null -w '%{http_code}' -b /tmp/cookies --max-time 20 "$@" || true; }
+aexpect() {
+  expected="$1"; shift
+  actual="$(acode "$@")"
+  [ "$actual" = "$expected" ] || fail "expected $expected, got $actual for $*"
+  echo "ok: $expected $*"
+}
 
 # Stand-in for rspamd with secure_ip: like rspamd, it skips the password only
 # for trusted clients, i.e. if no forwarding header reveals the real client.
@@ -46,12 +62,12 @@ class Handler(BaseHTTPRequestHandler):
 HTTPServer(("", 11334), Handler).serve_forever()' >/dev/null
 
 i=0
-until [ "$(code http://127.0.0.1/rspamd-ui/stat)" = 401 ]; do
+until [ "$(acode http://127.0.0.1/rspamd-ui/stat)" = 401 ]; do
   i=$((i + 1)); [ "$i" -lt 20 ] || fail "/rspamd-ui/stat without password must return 401"
   sleep 3 # nginx caches the failed lookup
 done
-echo "ok: 401 /rspamd-ui/stat without password"
-expect 200 -H 'Password: smoke' http://127.0.0.1/rspamd-ui/stat
+echo "ok: 401 /rspamd-ui/stat without password (authenticated, rspamd denies)"
+aexpect 200 -H 'Password: smoke' http://127.0.0.1/rspamd-ui/stat
 
 docker stop -t 1 "$id" >/dev/null
 echo "smoke test passed"
