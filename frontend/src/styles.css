@@ -104,8 +104,8 @@ h3 { font-size: 1rem; font-weight: 600; margin: 0 0 .4rem; }
 .version-update { display: block; margin-top: .25rem; color: #22c55e; font-size: .7rem; text-decoration: none; }
 .version-ok { display: block; margin-top: .15rem; font-size: .65rem; opacity: .6; }
 .sidebar-overlay { display: none; }
-.sidebar-controls { display: flex; align-items: center; gap: .4rem; margin-bottom: .5rem; }
-.lang-flags { display: flex; gap: .2rem; }
+.sidebar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .5rem; }
+.lang-flags { display: flex; flex-wrap: wrap; gap: .2rem; }
 .lang-flag-btn { background: none; border: 2px solid transparent; border-radius: 4px; padding: 2px; cursor: pointer; opacity: .5; transition: opacity .15s, border-color .15s; display: flex; align-items: center; min-width: unset; }
 .lang-flag-btn:hover { opacity: .8; }
 .lang-flag-btn.active { opacity: 1; border-color: var(--accent, #3b82f6); }
@@ -256,7 +256,7 @@ tbody tr:hover { background: var(--accent-glow); }
 }
 .login-lang-bar {
   position: absolute; top: 1.25rem; right: 1.25rem;
-  display: flex; gap: .35rem;
+  display: flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; max-width: 50%;
 }
 .login-lang-btn {
   background: var(--surface); border: 1px solid var(--border);

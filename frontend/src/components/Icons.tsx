@@ -60,6 +60,89 @@ export const FlagES = ({ size = 20 }: { size?: number }) => (
   </svg>
 );
 
+export const FlagFR = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="20" height="36" fill="#002395"/>
+    <rect x="20" width="20" height="36" fill="#fff"/>
+    <rect x="40" width="20" height="36" fill="#ED2939"/>
+  </svg>
+);
+export const FlagIT = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="20" height="36" fill="#009246"/>
+    <rect x="20" width="20" height="36" fill="#fff"/>
+    <rect x="40" width="20" height="36" fill="#CE2B37"/>
+  </svg>
+);
+export const FlagPT = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="24" height="36" fill="#006600"/>
+    <rect x="24" width="36" height="36" fill="#FF0000"/>
+    <circle cx="24" cy="18" r="7" fill="#FFCC00"/>
+  </svg>
+);
+export const FlagNL = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="60" height="12" fill="#AE1C28"/>
+    <rect y="12" width="60" height="12" fill="#fff"/>
+    <rect y="24" width="60" height="12" fill="#21468B"/>
+  </svg>
+);
+export const FlagPL = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="60" height="18" fill="#fff"/>
+    <rect y="18" width="60" height="18" fill="#DC143C"/>
+  </svg>
+);
+export const FlagRU = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="60" height="12" fill="#fff"/>
+    <rect y="12" width="60" height="12" fill="#0039A6"/>
+    <rect y="24" width="60" height="12" fill="#D52B1E"/>
+  </svg>
+);
+export const FlagZH = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="60" height="36" fill="#DE2910"/>
+    <g fill="#FFDE00"><polygon points="10,4 11.5,8.5 16,8.5 12.3,11 13.8,15.5 10,12.8 6.2,15.5 7.7,11 4,8.5 8.5,8.5"/>
+    <polygon points="20,2 20.7,4 22.5,4 21,5 21.5,7 20,6 18.5,7 19,5 17.5,4 19.3,4"/>
+    <polygon points="23,6 23.7,8 25.5,8 24,9 24.5,11 23,10 21.5,11 22,9 20.5,8 22.3,8"/>
+    <polygon points="23,12 23.7,14 25.5,14 24,15 24.5,17 23,16 21.5,17 22,15 20.5,14 22.3,14"/>
+    <polygon points="20,16 20.7,18 22.5,18 21,19 21.5,21 20,20 18.5,21 19,19 17.5,18 19.3,18"/></g>
+  </svg>
+);
+export const FlagJA = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="60" height="36" fill="#fff"/>
+    <circle cx="30" cy="18" r="10" fill="#BC002D"/>
+  </svg>
+);
+export const FlagKO = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="60" height="36" fill="#fff"/>
+    <circle cx="30" cy="18" r="9" fill="#CD2E3A"/>
+    <path d="M30 18a4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0 9z" fill="#0047A0"/>
+    <path d="M30 18a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0-9z" fill="#0047A0"/>
+  </svg>
+);
+export const FlagAR = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="60" height="36" fill="#006C35"/>
+    <rect x="0" y="0" width="20" height="36" fill="#fff"/>
+    <rect x="0" y="0" width="20" height="12" fill="#006C35"/>
+    <rect x="0" y="24" width="20" height="12" fill="#006C35"/>
+    <text x="10" y="21" textAnchor="middle" fill="#006C35" fontSize="10" fontWeight="bold">ع</text>
+  </svg>
+);
+export const FlagTR = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={Math.round(size * 0.6)} viewBox="0 0 60 36" style={{ borderRadius: 2, verticalAlign: 'middle' }}>
+    <rect width="60" height="36" fill="#E30A17"/>
+    <circle cx="22" cy="18" r="9" fill="#fff"/>
+    <circle cx="25" cy="18" r="7" fill="#E30A17"/>
+    <polygon points="35,18 31.5,15.5 32.5,19.5 29,21 33,21" fill="#fff"/>
+  </svg>
+);
+
 // ── Service logos (filled, no stroke) ──
 
 export const LogoMailserver = ({ size = 28 }: P) => (

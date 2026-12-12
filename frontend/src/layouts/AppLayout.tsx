@@ -5,7 +5,7 @@ import {
   IconDashboard, IconUsers, IconGlobe, IconForward, IconKey, IconCompass,
   IconSmartphone, IconActivity, IconShield, IconBarChart, IconRelay, IconSlash, IconInbox, IconSync, IconArchive,
   IconFile, IconSettings, IconMail, IconRefresh, IconLogout, IconMoon, IconSun, IconFilter,
-  FlagEN, FlagDE, FlagES,
+  FlagEN, FlagDE, FlagES, FlagFR, FlagIT, FlagPT, FlagNL, FlagPL, FlagRU, FlagZH, FlagJA, FlagKO, FlagAR, FlagTR,
 } from '../components/Icons';
 import { Logo } from '../components/Logo';
 import { useAuth } from '../contexts/auth';
@@ -115,7 +115,7 @@ export function AppLayout() {
         </div>
         <div className="sidebar-controls">
           <div className="lang-flags">
-            {([['en', FlagEN], ['de', FlagDE], ['es', FlagES]] as const).map(([code, Flag]) => (
+            {([['en', FlagEN], ['de', FlagDE], ['es', FlagES], ['fr', FlagFR], ['it', FlagIT], ['pt', FlagPT], ['nl', FlagNL], ['pl', FlagPL], ['ru', FlagRU], ['zh', FlagZH], ['ja', FlagJA], ['ko', FlagKO], ['ar', FlagAR], ['tr', FlagTR]] as const).map(([code, Flag]) => (
               <button
                 key={code}
                 className={`lang-flag-btn${locale === code ? ' active' : ''}`}
