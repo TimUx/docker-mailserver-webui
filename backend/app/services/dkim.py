@@ -181,6 +181,29 @@ class DkimService:
         else:
             logger.warning("Failed to restart rspamd in %s: %s", container, result.output)
 
+    def delete(self, domain: str, selector: str = "dkim") -> None:
+        """Delete the DKIM key files from the container and remove from signing conf."""
+        domain, selector = validate_names(domain, selector)
+        layout = _layout(domain, selector)
+        docker_exec(layout.container, ["rm", "-f", "--", layout.key_path], timeout=10)
+        logger.info("Removed DKIM key file %s from %s", layout.key_path, layout.container)
+        if layout.internal_v17:
+            self._remove_from_signing_conf(domain)
+            self._restart_rspamd(layout.container)
+
+    @staticmethod
+    def _remove_from_signing_conf(domain: str) -> None:
+        conf_path = Path(settings.dms_config_mount_path) / "rspamd" / "override.d" / "dkim_signing.conf"
+        if not conf_path.is_file():
+            return
+        content = conf_path.read_text()
+        cleaned = re.sub(
+            rf'\s*{re.escape(domain)}\s*\{{[^}}]*\}}',
+            '', content,
+        )
+        conf_path.write_text(cleaned)
+        logger.info("Removed %s from dkim_signing.conf", domain)
+
     @staticmethod
     def _update_signing_conf(domain: str, selector: str, key_path: str) -> None:
         """Update rspamd dkim_signing.conf to use the newly generated key."""

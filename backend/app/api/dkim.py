@@ -1,7 +1,11 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.deps import csrf_protect, get_current_user
+
+logger = logging.getLogger(__name__)
 from app.db.session import get_db
 from app.models.dkim_key import DkimKey
 from app.schemas.dkim import DkimGenerate
@@ -89,10 +93,16 @@ def get_key(domain: str, selector: str = "dkim", db: Session = Depends(get_db), 
 
 
 @router.delete("/{domain}", dependencies=[Depends(csrf_protect)])
-def delete_key(domain: str, db: Session = Depends(get_db), _=Depends(get_current_user)):
-    deleted = db.query(DkimKey).filter(DkimKey.domain == domain).delete()
-    if not deleted:
+def delete_key(domain: str, selector: str = "dkim", db: Session = Depends(get_db), _=Depends(get_current_user)):
+    key = db.query(DkimKey).filter(DkimKey.domain == domain).first()
+    if not key:
         raise HTTPException(status_code=404, detail="DKIM key not found for this domain")
+    actual_selector = key.selector or selector
+    try:
+        service.delete(domain, actual_selector)
+    except DkimError as exc:
+        logger.warning("Could not remove DKIM key files for %s: %s", domain, exc)
+    db.query(DkimKey).filter(DkimKey.domain == domain).delete()
     db.commit()
     return {"deleted": True}
 
