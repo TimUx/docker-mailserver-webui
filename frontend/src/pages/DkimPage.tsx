@@ -21,7 +21,7 @@ type DkimState = {
 
 export function DkimPage() {
   const [domains, setDomains] = useState<Domain[]>([]);
-  const [dkimMap, setDkimMap] = useState<Record<string, DkimKey>>({});
+  const [dkimMap, setDkimMap] = useState<Record<string, DkimKey[]>>({});
   const [activeSelectors, setActiveSelectors] = useState<Record<string, ActiveSelector>>({});
   const [states, setStates] = useState<Record<string, DkimState>>({});
   const [loadError, setLoadError] = useState('');
@@ -49,20 +49,19 @@ export function DkimPage() {
       const domainList: Domain[] = domainsRes.data.domains;
       setDomains(domainList);
       const keys: DkimKey[] = dkimRes.data.keys;
-      const map: Record<string, DkimKey> = {};
+      const map: Record<string, DkimKey[]> = {};
       for (const k of keys) {
-        const prev = map[k.domain];
-        if (!prev || (k.created_at && (!prev.created_at || k.created_at > prev.created_at))) {
-          map[k.domain] = k;
-        }
+        (map[k.domain] ??= []).push(k);
       }
       setDkimMap(map);
       setActiveSelectors(dkimRes.data.active_selectors ?? {});
       setStates((prev) => {
         const next: Record<string, DkimState> = {};
         for (const d of domainList) {
-          next[d.domain] = prev[d.domain] ?? defaultState(map[d.domain] ?? null);
-          next[d.domain].key = map[d.domain] ?? null;
+          const domainKeys = map[d.domain] ?? [];
+          const primary = domainKeys[0] ?? null;
+          next[d.domain] = prev[d.domain] ?? defaultState(primary);
+          next[d.domain].key = primary;
         }
         return next;
       });
@@ -87,7 +86,7 @@ export function DkimPage() {
         bits: s.bits,
       }, { headers: csrfHeaders(csrf) });
       const key: DkimKey = res.data;
-      setDkimMap((prev) => ({ ...prev, [domain]: key }));
+      setDkimMap((prev) => ({ ...prev, [domain]: [key] }));
       toast(t.common.created);
       setState(domain, { generating: false, key, expanded: true });
     } catch (e: any) {
@@ -102,11 +101,7 @@ export function DkimPage() {
     if (!confirm(t.dkim.delete_confirm(domain))) return;
     try {
       await api.delete(`/dkim/${domain}`, { headers: csrfHeaders(csrf) });
-      setDkimMap((prev) => {
-        const next = { ...prev };
-        delete next[domain];
-        return next;
-      });
+      setDkimMap((prev) => ({ ...prev, [domain]: [] }));
       setState(domain, { key: null, expanded: false });
       toast(t.common.deleted);
     } catch (e: any) {
@@ -148,7 +143,8 @@ export function DkimPage() {
         {domains.map((d) => {
           const s = states[d.domain];
           if (!s) return null;
-          const hasKey = !!s.key;
+          const allKeys = dkimMap[d.domain] ?? [];
+          const hasKey = allKeys.length > 0;
           const active = activeSelectors[d.domain];
           return (
             <div key={d.domain} className="panel" style={{ padding: '.75rem' }}>
@@ -228,15 +224,15 @@ export function DkimPage() {
                   {s.error && <p style={{ color: 'var(--color-warn, #f59e0b)', marginBottom: '.5rem' }}>{s.error}</p>}
 
                   {/* DNS record display */}
-                  {s.key && (
-                    <div>
+                  {allKeys.map((dk) => (
+                    <div key={dk.selector} style={{ marginBottom: '.75rem' }}>
                       <div style={{ fontSize: '.8rem', opacity: .7, marginBottom: '.3rem' }}>
                         {t.dkim.dns_record}
                         {' · '}
-                        <code style={{ fontSize: '.8rem' }}>{s.key.selector}._domainkey.{d.domain}</code>
-                        {s.key.created_at && (
+                        <code style={{ fontSize: '.8rem' }}>{dk.selector}._domainkey.{d.domain}</code>
+                        {dk.created_at && (
                           <span style={{ marginLeft: '.5rem', fontSize: '.75rem' }}>
-                            ({new Date(s.key.created_at).toLocaleString()})
+                            ({new Date(dk.created_at).toLocaleString()})
                           </span>
                         )}
                       </div>
@@ -252,18 +248,18 @@ export function DkimPage() {
                           whiteSpace: 'pre-wrap',
                           margin: 0,
                         }}>
-                          {s.key.dns_record}
+                          {dk.dns_record}
                         </pre>
                         <button
                           style={{ flexShrink: 0 }}
-                          onClick={() => navigator.clipboard.writeText(s.key!.dns_record).catch(() => undefined)}
+                          onClick={() => navigator.clipboard.writeText(dk.dns_record).catch(() => undefined)}
                           title={t.dkim.copy_record}
                         >
                           {t.dkim.copy_record}
                         </button>
                       </div>
                     </div>
-                  )}
+                  ))}
                 </div>
               )}
             </div>
