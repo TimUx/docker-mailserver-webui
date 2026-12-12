@@ -56,7 +56,7 @@ export function DashboardPage() {
         <div className="stat-card"><span className="stat-label"><IconSync size={16} /> {t.dashboard.sync_jobs}</span><strong>{stats ? (stats.active_sync_jobs ?? 0) : '…'}</strong></div>
 
         {/* Mail-server card – always visible */}
-        <div className="stat-card" style={{ textAlign: 'left' }}>
+        <div className="stat-card stat-card-wide" style={{ textAlign: 'left' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', marginBottom: '.4rem' }}><LogoMailserver size={28} /> <span style={{ fontSize: '1.1rem', fontWeight: 600 }}>docker-mailserver</span></div>
           <div style={{ marginBottom: '.25rem' }}>
             {t.common.status}:{' '}
@@ -81,7 +81,7 @@ export function DashboardPage() {
         {KNOWN_SERVICES.map(({ key, icon }) => {
           const value: ServiceInfo = services[key] ?? FALLBACK_SERVICE;
           return (
-            <div key={key} className="stat-card" style={{ textAlign: 'left' }}>
+            <div key={key} className="stat-card stat-card-wide" style={{ textAlign: 'left' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', marginBottom: '.4rem' }}>{icon} <span style={{ fontSize: '1.1rem', fontWeight: 600 }}>{serviceLabel(key, value.product)}</span></div>
               <div style={{ marginBottom: '.25rem' }}>
                 {t.common.status}:{' '}

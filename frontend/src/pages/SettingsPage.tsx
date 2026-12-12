@@ -242,11 +242,11 @@ export function SettingsPage() {
       {activeTab === 'app' && (
         <>
           <p>{t.settings.app_desc}</p>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="settings-form" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <tbody>
               {Object.entries(LABELS).map(([key, label]) => (
                 <tr key={key} style={{ borderBottom: '1px solid var(--border)' }}>
-                  <td style={{ padding: '.5rem .75rem .5rem 0', whiteSpace: 'nowrap', opacity: .75, width: '40%' }}>
+                  <td style={{ padding: '.5rem .75rem .5rem 0', opacity: .75, width: '40%' }}>
                     <label htmlFor={key}>{label}</label>
                   </td>
                   <td style={{ padding: '.5rem 0' }}>
@@ -295,13 +295,13 @@ export function SettingsPage() {
           {Object.entries(dmsGroups).map(([group, fields]) => (
             <div key={group} style={{ marginBottom: '1.25rem' }}>
               <h3 style={{ marginBottom: '.5rem', fontSize: '1rem', opacity: .85 }}>{group}</h3>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <table className="settings-form" style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <tbody>
                   {fields.map((field) => {
                     const value = dmsEnvValues[field.key] ?? field.default;
                     return (
                       <tr key={field.key} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '.4rem .75rem .4rem 0', whiteSpace: 'nowrap', opacity: .75, width: '40%' }}>
+                        <td style={{ padding: '.4rem .75rem .4rem 0', opacity: .75, width: '40%' }}>
                           <label htmlFor={`dmsenv-${field.key}`}>{field.label}</label>
                           <span style={{ marginLeft: '.4rem', fontSize: '.75rem', opacity: .55, fontFamily: 'monospace' }}>
                             {field.key}
