@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, csrfHeaders, extractDetail } from '../api/client';
 import { useToast } from '../components/Toast';
+import { IconTrash } from '../components/Icons';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -181,7 +182,7 @@ export function DkimPage() {
                     style={{ flexShrink: 0, color: '#ef4444' }}
                     onClick={() => deleteKey(d.domain)}
                     title={t.common.delete}
-                  ></button>
+                  ><IconTrash size={14} /></button>
                 )}
                 <button
                   style={{ flexShrink: 0 }}

@@ -5,7 +5,7 @@ export const de: Translations = {
     add: '+ Hinzufügen',
     save: 'Speichern',
     cancel: 'Abbrechen',
-    delete: '',
+    delete: 'Löschen',
     refresh: 'Aktualisieren',
     loading: 'Laden…',
     clear: 'Löschen',

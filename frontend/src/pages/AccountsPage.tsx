@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, csrfHeaders, extractDetail } from '../api/client';
 import { useToast } from '../components/Toast';
+import { IconKey, IconSettings, IconEdit, IconDownload, IconTrash } from '../components/Icons';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -263,17 +264,17 @@ export function AccountsPage() {
               <td style={{ padding: '.4rem .5rem', textAlign: 'right', fontSize: '.85rem', opacity: .75 }}>{aliasCounts[a.email] ?? 0}</td>
               <td style={{ padding: '.4rem .5rem', opacity: .75, fontSize: '.85rem' }}>{notes[a.email] ?? ''}</td>
               <td style={{ padding: '.4rem .5rem', whiteSpace: 'nowrap', textAlign: 'right' }}>
-                <button onClick={() => startEdit(a.email, 'password')} title={t.accounts.change_password}></button>
-                <button onClick={() => startEdit(a.email, 'quota')} title={t.accounts.set_quota}></button>
-                <button onClick={() => startEdit(a.email, 'note')} title={t.accounts.edit_note}></button>
+                <button onClick={() => startEdit(a.email, 'password')} title={t.accounts.change_password}><IconKey size={14} /></button>
+                <button onClick={() => startEdit(a.email, 'quota')} title={t.accounts.set_quota}><IconSettings size={14} /></button>
+                <button onClick={() => startEdit(a.email, 'note')} title={t.accounts.edit_note}><IconEdit size={14} /></button>
                 <a
                   href={`/api/mail-profile/${a.email.split('@')[1]}/ios.mobileconfig?email=${encodeURIComponent(a.email)}`}
                   title={t.accounts.download_profile}
                   style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
                 >
-                  <button type="button" style={{ pointerEvents: 'none' }}></button>
+                  <button type="button" style={{ pointerEvents: 'none' }}><IconDownload size={14} /></button>
                 </a>
-                <button onClick={() => remove(a.email)} title={t.common.delete} style={{ color: '#ef4444' }}></button>
+                <button onClick={() => remove(a.email)} title={t.common.delete} style={{ color: '#ef4444' }}><IconTrash size={14} /></button>
               </td>
             </tr>
           ))}

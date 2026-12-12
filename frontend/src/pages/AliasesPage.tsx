@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, csrfHeaders, extractDetail } from '../api/client';
 import { useToast } from '../components/Toast';
+import { IconEdit, IconTrash } from '../components/Icons';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -339,9 +340,9 @@ export function AliasesPage() {
               {showDomainCol && <td style={{ padding: '.4rem .5rem', fontSize: '.85rem', opacity: .75 }}>{g.domain}</td>}
               <td style={{ padding: '.4rem .5rem', fontSize: '.85rem', opacity: .75 }}>{notes[g.alias] ?? ''}</td>
               <td style={{ padding: '.4rem .5rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                <button type="button" onClick={() => startEditDestinations(g.alias)} title={t.aliases.edit_destinations}></button>
-                <button type="button" onClick={() => startEditNote(g.alias)} title={t.accounts.edit_note}></button>
-                <button type="button" onClick={() => void removeAlias(g)} title={t.common.delete} style={{ color: '#ef4444' }}></button>
+                <button type="button" onClick={() => startEditDestinations(g.alias)} title={t.aliases.edit_destinations}><IconEdit size={14} /></button>
+                <button type="button" onClick={() => startEditNote(g.alias)} title={t.accounts.edit_note}><IconEdit size={14} /></button>
+                <button type="button" onClick={() => void removeAlias(g)} title={t.common.delete} style={{ color: '#ef4444' }}><IconTrash size={14} /></button>
               </td>
             </tr>
           ))}

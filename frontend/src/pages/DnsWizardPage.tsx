@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, extractDetail } from '../api/client';
+import { IconCopy } from '../components/Icons';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -176,7 +177,7 @@ export function DnsWizardPage() {
                     style={{ flexShrink: 0 }}
                     onClick={() => navigator.clipboard.writeText(rec.value).catch(() => undefined)}
                     title="Copy value"
-                  ></button>
+                  ><IconCopy size={14} /></button>
                 </div>
               </div>
             ))}

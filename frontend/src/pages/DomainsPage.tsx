@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, csrfHeaders, extractDetail } from '../api/client';
 import { useToast } from '../components/Toast';
+import { IconTrash } from '../components/Icons';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -121,7 +122,7 @@ export function DomainsPage() {
                     onClick={() => remove(d.domain)}
                     title={t.common.delete}
                     style={{ color: '#ef4444' }}
-                  ></button>
+                  ><IconTrash size={14} /></button>
                 )}
               </td>
             </tr>

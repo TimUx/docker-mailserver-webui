@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, csrfHeaders, extractDetail } from '../api/client';
 import { useAuth } from '../contexts/auth';
 import { useToast } from '../components/Toast';
+import { IconEye, IconEyeOff } from '../components/Icons';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
 
@@ -265,7 +266,7 @@ export function SettingsPage() {
                           onClick={() => setShowPwFields((prev) => ({ ...prev, [key]: !prev[key] }))}
                           style={{ flexShrink: 0 }}
                         >
-                          {showPwFields[key] ? '' : ''}
+                          {showPwFields[key] ? <IconEyeOff size={14} /> : <IconEye size={14} />}
                         </button>
                       )}
                     </div>
