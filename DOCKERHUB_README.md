@@ -71,6 +71,32 @@ Open `http://your-server` and log in with your admin credentials.
 
 ---
 
+## Docker Secrets
+
+Sensitive variables can be passed via [Docker secrets](https://docs.docker.com/engine/swarm/secrets/) instead of environment variables:
+
+```yaml
+services:
+  webui:
+    image: harlekesp/docker-mailserver-webui:latest
+    secrets:
+      - secret_key
+      - admin_password
+    environment:
+      - DMS_CONTAINER_NAME=mailserver
+      - ADMIN_EMAIL=admin@yourdomain.com
+
+secrets:
+  secret_key:
+    file: ./secrets/secret_key.txt
+  admin_password:
+    file: ./secrets/admin_password.txt
+```
+
+Files in `/run/secrets/` are automatically exported as uppercase environment variables (`secret_key` → `SECRET_KEY`).
+
+---
+
 ## Supported Architectures
 
 | Architecture | Tag |
@@ -87,7 +113,7 @@ Multi-arch manifest — Docker automatically pulls the correct image for your pl
 | Tag | Description |
 |-----|-------------|
 | `latest` | Latest stable release from main branch |
-| `1.0.28` | Specific version (pinned) |
+| `1.0.31` | Specific version (pinned) |
 
 ---
 
