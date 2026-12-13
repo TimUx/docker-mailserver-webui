@@ -8,6 +8,8 @@ import { AliasesPage } from './pages/AliasesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DkimPage } from './pages/DkimPage';
 import { DnsWizardPage } from './pages/DnsWizardPage';
+import { MtaStsPage } from './pages/MtaStsPage';
+import { AutodiscoverPage } from './pages/AutodiscoverPage';
 import { BackupPage } from './pages/BackupPage';
 import { Fail2BanPage } from './pages/Fail2BanPage';
 import { RelayPage } from './pages/RelayPage';
@@ -66,6 +68,8 @@ export function App() {
         <Route path="dkim" element={<DkimPage />} />
         <Route path="imapsync" element={<ImapSyncPage />} />
         <Route path="dns-wizard" element={<DnsWizardPage />} />
+        <Route path="mta-sts" element={<MtaStsPage />} />
+        <Route path="autodiscover" element={<AutodiscoverPage />} />
         <Route path="mail-profile" element={<MailProfilePage />} />
         <Route path="observability" element={<ObservabilityPage />} />
         <Route path="fail2ban" element={<Fail2BanPage />} />

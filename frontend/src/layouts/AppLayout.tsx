@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { api, csrfHeaders } from '../api/client';
 import {
-  IconDashboard, IconUsers, IconGlobe, IconForward, IconKey, IconCompass,
+  IconDashboard, IconUsers, IconGlobe, IconForward, IconKey, IconCompass, IconLock, IconZap,
   IconSmartphone, IconActivity, IconShield, IconBarChart, IconRelay, IconSlash, IconInbox, IconSync, IconArchive,
   IconFile, IconSettings, IconMail, IconRefresh, IconLogout, IconMoon, IconSun, IconFilter,
   FlagEN, FlagDE, FlagES, FlagFR, FlagIT, FlagPT, FlagNL, FlagPL, FlagRU, FlagZH, FlagJA, FlagKO, FlagAR, FlagTR,
@@ -96,6 +96,8 @@ export function AppLayout() {
     ['/aliases', <IconForward size={16} />, t.nav.aliases],
     ['/dkim', <IconKey size={16} />, t.nav.dkim],
     ['/dns-wizard', <IconCompass size={16} />, t.nav.dns_wizard],
+    ['/mta-sts', <IconLock size={16} />, t.nav.mta_sts],
+    ['/autodiscover', <IconZap size={16} />, t.nav.autodiscover],
     ['/mail-profile', <IconSmartphone size={16} />, t.nav.mail_profiles],
     ['/observability', <IconActivity size={16} />, t.nav.observability],
     ['/fail2ban', <IconShield size={16} />, t.nav.fail2ban],
