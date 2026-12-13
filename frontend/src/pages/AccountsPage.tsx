@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, csrfHeaders } from '../api/client';
+import { api, csrfHeaders, extractDetail } from '../api/client';
+import { useToast } from '../components/Toast';
+import { IconKey, IconSettings, IconEdit, IconDownload, IconTrash } from '../components/Icons';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -74,6 +76,7 @@ export function AccountsPage() {
   const [editMode, setEditMode] = useState<EditMode>('none');
   const [editValue, setEditValue] = useState('');
   const [error, setError] = useState('');
+  const toast = useToast((s) => s.add);
   const { t } = useTranslation();
 
   const load = useCallback(() => {
@@ -116,19 +119,23 @@ export function AccountsPage() {
 
   const create = async () => {
     setError('');
+    if (!email.trim()) { setError(t.accounts.email_required); return; }
+    if (!password) { setError(t.accounts.password_required); return; }
     try {
       await api.post('/dms/accounts', { email, password, quota }, { headers: csrfHeaders(csrf) });
+      toast(t.common.created);
       setEmail(''); setPassword(''); setQuota('');
       void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.accounts.failed_create); }
+    } catch (e: any) { setError(extractDetail(e, t.accounts.failed_create)); }
   };
 
   const remove = async (addr: string) => {
     if (!confirm(t.accounts.delete_confirm(addr))) return;
     try {
       await api.delete('/dms/accounts', { data: { email: addr }, headers: csrfHeaders(csrf) });
+      toast(t.common.deleted);
       void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.accounts.failed_delete); }
+    } catch (e: any) { setError(extractDetail(e, t.accounts.failed_delete)); }
   };
 
   const startEdit = (addr: string, mode: EditMode) => {
@@ -148,8 +155,9 @@ export function AccountsPage() {
         await api.put('/dms/accounts/notes', { email: editTarget, note: editValue }, { headers: csrfHeaders(csrf) });
       else if (editMode === 'quota')
         await api.put('/dms/accounts/quota', { email: editTarget, quota: editValue }, { headers: csrfHeaders(csrf) });
+      toast(t.common.saved);
       cancelEdit(); void load();
-    } catch (e: any) { setError(e?.response?.data?.detail ?? t.accounts.failed_save); }
+    } catch (e: any) { setError(extractDetail(e, t.accounts.failed_save)); }
   };
 
   const visible = useMemo(() => {
@@ -256,10 +264,17 @@ export function AccountsPage() {
               <td style={{ padding: '.4rem .5rem', textAlign: 'right', fontSize: '.85rem', opacity: .75 }}>{aliasCounts[a.email] ?? 0}</td>
               <td style={{ padding: '.4rem .5rem', opacity: .75, fontSize: '.85rem' }}>{notes[a.email] ?? ''}</td>
               <td style={{ padding: '.4rem .5rem', whiteSpace: 'nowrap', textAlign: 'right' }}>
-                <button onClick={() => startEdit(a.email, 'password')} title={t.accounts.change_password}>🔑</button>
-                <button onClick={() => startEdit(a.email, 'quota')} title={t.accounts.set_quota}>📦</button>
-                <button onClick={() => startEdit(a.email, 'note')} title={t.accounts.edit_note}>📝</button>
-                <button onClick={() => remove(a.email)} title={t.common.delete} style={{ color: '#ef4444' }}>🗑</button>
+                <button onClick={() => startEdit(a.email, 'password')} title={t.accounts.change_password}><IconKey size={14} /></button>
+                <button onClick={() => startEdit(a.email, 'quota')} title={t.accounts.set_quota}><IconSettings size={14} /></button>
+                <button onClick={() => startEdit(a.email, 'note')} title={t.accounts.edit_note}><IconEdit size={14} /></button>
+                <a
+                  href={`/api/mail-profile/${a.email.split('@')[1]}/ios.mobileconfig?email=${encodeURIComponent(a.email)}`}
+                  title={t.accounts.download_profile}
+                  style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                >
+                  <button type="button" style={{ pointerEvents: 'none' }}><IconDownload size={14} /></button>
+                </a>
+                <button onClick={() => remove(a.email)} title={t.common.delete} style={{ color: '#ef4444' }}><IconTrash size={14} /></button>
               </td>
             </tr>
           ))}

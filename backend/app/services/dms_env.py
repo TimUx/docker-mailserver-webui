@@ -27,6 +27,14 @@ DMS_ENV_SETTINGS: list[dict] = [
     # ── Network ──────────────────────────────────────────────────────────────
     {"key": "ENABLE_POSTSCREEN",   "type": "bool",   "default": "0",           "group": "Network",   "label": "Enable Postscreen"},
     {"key": "ENABLE_IPV6",         "type": "bool",   "default": "0",           "group": "Network",   "label": "Enable IPv6"},
+    # ── Relay ────────────────────────────────────────────────────────────────
+    {"key": "DEFAULT_RELAY_HOST",  "type": "text",   "default": "",            "group": "Relay",     "label": "Default Relay Host"},
+    {"key": "RELAY_HOST",          "type": "text",   "default": "",            "group": "Relay",     "label": "Relay Host"},
+    {"key": "RELAY_PORT",          "type": "text",   "default": "25",          "group": "Relay",     "label": "Relay Port"},
+    {"key": "RELAY_USER",          "type": "text",   "default": "",            "group": "Relay",     "label": "Relay User"},
+    {"key": "RELAY_PASSWORD",      "type": "text",   "default": "",            "group": "Relay",     "label": "Relay Password"},
+    # ── Greylisting ─────────────────────────────────────────────────────────
+    {"key": "RSPAMD_GREYLISTING",  "type": "bool",   "default": "0",           "group": "Services",  "label": "Rspamd Greylisting"},
     # ── System ───────────────────────────────────────────────────────────────
     {"key": "LOG_LEVEL",           "type": "select", "default": "info",        "group": "System",    "label": "Log Level",
      "options": ["trace", "debug", "info", "warn", "error"]},

@@ -20,3 +20,13 @@ api.interceptors.response.use(
 export function csrfHeaders(csrfToken?: string) {
   return csrfToken ? { 'X-CSRF-Token': csrfToken } : {};
 }
+
+export function extractDetail(e: any, fallback: string): string {
+  const detail = e?.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    const msgs = detail.map((d: any) => d?.msg ?? '').filter(Boolean);
+    return msgs.join('; ') || fallback;
+  }
+  return fallback;
+}

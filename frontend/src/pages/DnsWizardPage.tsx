@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../api/client';
+import { api, extractDetail } from '../api/client';
+import { IconCopy } from '../components/Icons';
 import { useAuth } from '../contexts/auth';
 import { useTranslation } from '../i18n';
 import { useRefreshListener } from '../hooks/useRefreshListener';
@@ -59,7 +60,7 @@ export function DnsWizardPage() {
       const r = await api.get(`/dns-wizard/${domainName.trim()}`, { params });
       setResult(r.data);
     } catch (e: any) {
-      setError(e?.response?.data?.detail ?? t.dns_wizard.failed_generate);
+      setError(extractDetail(e, t.dns_wizard.failed_generate));
     } finally {
       setLoading(false);
     }
@@ -176,7 +177,7 @@ export function DnsWizardPage() {
                     style={{ flexShrink: 0 }}
                     onClick={() => navigator.clipboard.writeText(rec.value).catch(() => undefined)}
                     title="Copy value"
-                  >📋</button>
+                  ><IconCopy size={14} /></button>
                 </div>
               </div>
             ))}

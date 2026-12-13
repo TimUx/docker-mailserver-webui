@@ -1,12 +1,20 @@
+import logging
+import secrets
 from functools import lru_cache
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_logger = logging.getLogger(__name__)
+
+_INSECURE_SECRET_KEY = "change-me-super-secret"
+_INSECURE_ADMIN_PASSWORD = "ChangeMe123!"
 
 
 class Settings(BaseSettings):
     app_name: str = "DMS WebUI"
     api_v1_prefix: str = "/api"
     database_url: str = "sqlite:///./data/webui.db"
-    secret_key: str = "change-me-super-secret"
+    secret_key: str = _INSECURE_SECRET_KEY
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 60
     csrf_cookie_name: str = "dms_csrf"
@@ -39,11 +47,30 @@ class Settings(BaseSettings):
     scheduler_timezone: str = "UTC"
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
     admin_email: str = "admin@example.com"
-    admin_password: str = "ChangeMe123!"
+    admin_password: str = _INSECURE_ADMIN_PASSWORD
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
+def _validate_settings(s: Settings) -> Settings:
+    if s.secret_key == _INSECURE_SECRET_KEY:
+        generated = secrets.token_urlsafe(48)
+        _logger.critical(
+            "SECRET_KEY is using the default insecure value! "
+            "Auto-generating a random key for this session. "
+            "Set SECRET_KEY in your environment for persistent sessions. "
+            "Example: SECRET_KEY=%s",
+            generated,
+        )
+        s.secret_key = generated
+    if s.admin_password == _INSECURE_ADMIN_PASSWORD:
+        _logger.warning(
+            "ADMIN_PASSWORD is using the default value 'ChangeMe123!'. "
+            "Change it immediately via ADMIN_PASSWORD environment variable."
+        )
+    return s
+
+
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return _validate_settings(Settings())

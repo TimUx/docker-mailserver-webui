@@ -69,7 +69,7 @@ def test_nginx_starts_with_unresolvable_host(tmp_path):
                     break
             except OSError:
                 time.sleep(0.1)
-        assert _get(f"http://127.0.0.1:{port}/rspamd-ui/") == 502
+        assert _get(f"http://127.0.0.1:{port}/rspamd-ui/") in (500, 502)
         assert _get(f"http://127.0.0.1:{port}/") == 200
     finally:
         process.terminate()

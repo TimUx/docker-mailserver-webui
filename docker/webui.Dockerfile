@@ -1,32 +1,37 @@
-FROM node:20-alpine AS frontend-build
+FROM node:24-alpine AS frontend-build
 WORKDIR /frontend
 COPY frontend/package.json frontend/tsconfig.json frontend/vite.config.ts frontend/index.html ./
 COPY frontend/src ./src
+COPY VERSION ../VERSION
 RUN npm install && npm run build
 
-FROM python:3.12-bookworm
+FROM python:3.12-alpine
 
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    nginx supervisor gettext-base ca-certificates curl gnupg \
-    && install -m 0755 -d /etc/apt/keyrings \
-    && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
-    && chmod a+r /etc/apt/keyrings/docker.gpg \
-    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends docker-ce-cli \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache \
+    nginx supervisor gettext ca-certificates curl docker-cli \
+    libpq
+
+RUN apk add --no-cache --virtual .build-deps \
+    gcc musl-dev libffi-dev libpq-dev
+
+RUN pip install --no-cache-dir --upgrade pip setuptools
 
 COPY backend/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && apk del .build-deps
 
 COPY backend/app ./app
-COPY infra/nginx/default.conf.template /etc/nginx/conf.d/default.conf.template
+COPY VERSION ./VERSION
+RUN mkdir -p /etc/nginx/http.d
+COPY infra/nginx/default.conf.template /etc/nginx/http.d/default.conf.template
 COPY infra/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY --from=frontend-build /frontend/dist /usr/share/nginx/html
 
-RUN mkdir -p /var/log/imapsync /var/log/webui /var/log/mail /app/data /var/log/supervisor \
-    && rm -f /etc/nginx/sites-enabled/default
+RUN addgroup -S webui && adduser -S -G webui -s /sbin/nologin webui \
+    && mkdir -p /var/log/imapsync /var/log/webui /var/log/mail /app/data /var/log/supervisor \
+    && chown -R webui:webui /var/log/imapsync /var/log/webui /app/data \
+    && rm -f /etc/nginx/http.d/default.conf
 
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

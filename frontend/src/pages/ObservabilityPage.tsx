@@ -43,12 +43,7 @@ function supervisorColor(status: string): string {
   return 'var(--color-muted, #94a3b8)';
 }
 
-const SERVICE_ICONS: Record<string, string> = {
-  rspamd: '🛡️',
-  redis: '⚡',
-  clamav: '🦠',
-  mailserver: '📮',
-};
+const SERVICE_ICONS: Record<string, string> = {};
 
 export function ObservabilityPage() {
   const [data, setData] = useState<ObservabilityData | null>(null);
@@ -96,7 +91,7 @@ export function ObservabilityPage() {
           : Object.entries(data.services ?? {}).map(([name, svc]) => (
               <div key={name} className="stat-card" style={{ textAlign: 'left' }}>
                 <div style={{ fontSize: '1.3rem', marginBottom: '.3rem' }}>
-                  {SERVICE_ICONS[name] ?? '🔧'} {serviceLabel(name, svc.product)}
+                  {SERVICE_ICONS[name] ?? ''} {serviceLabel(name, svc.product)}
                 </div>
                 <div style={{ marginBottom: '.25rem' }}>
                   {t.common.status}:{' '}
@@ -109,7 +104,7 @@ export function ObservabilityPage() {
                 )}
                 {svc.version && (
                   <small style={{ display: 'block', opacity: .75, marginBottom: '.4rem' }}>
-                    🔖 {svc.version}
+                    {svc.version}
                   </small>
                 )}
                 <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', marginTop: '.4rem' }}>
@@ -198,7 +193,7 @@ export function ObservabilityPage() {
                   <td style={{ padding: '.35rem .5rem', fontSize: '.85rem' }}>{conn.service}</td>
                   <td style={{ padding: '.35rem .5rem', fontFamily: 'monospace', fontSize: '.85rem', opacity: .75 }}>{conn.pid}</td>
                   <td style={{ padding: '.35rem .5rem', fontFamily: 'monospace', fontSize: '.85rem', opacity: .75 }}>{conn.ip}</td>
-                  <td style={{ padding: '.35rem .5rem', fontSize: '.85rem' }}>{conn.secured ? '🔒' : '—'}</td>
+                  <td style={{ padding: '.35rem .5rem', fontSize: '.85rem' }}>{conn.secured ? 'TLS' : '—'}</td>
                 </tr>
               ))}
             </tbody>

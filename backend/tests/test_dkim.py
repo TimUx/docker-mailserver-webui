@@ -16,7 +16,8 @@ TMP = f"{DIR}/.webui-dkim.abcd1234"
 def v17(docker, **overrides):
     docker.programs = {
         "mkdir": (0, "", ""), "mktemp": (0, TMP + "\n", ""), "rspamadm": KEYGEN,
-        "chown": (0, "", ""), "chmod": (0, "", ""), "ln": (0, "", ""), "rm": (0, "", ""), **overrides,
+        "chown": (0, "", ""), "chmod": (0, "", ""), "ln": (0, "", ""), "rm": (0, "", ""),
+        "supervisorctl": (0, "", ""), **overrides,
     }
     return docker
 
@@ -48,6 +49,7 @@ def test_internal_v17(internal):
         f"chmod 0640 {TMP}/key",
         f"ln -T {TMP}/key {KEY}",
         f"rm -rf -- {TMP}",
+        "supervisorctl restart rspamd",
     ]
 
 

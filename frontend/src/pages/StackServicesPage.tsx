@@ -10,11 +10,7 @@ type ServiceStatus = Record<
   { status: string; message: string; container: string; dashboard_url?: string; product?: string }
 >;
 
-const serviceIcons: Record<string, string> = {
-  rspamd: '🛡️',
-  redis: '⚡',
-  clamav: '🦠',
-};
+const serviceIcons: Record<string, string> = {};
 
 export function StackServicesPage() {
   const [services, setServices] = useState<ServiceStatus>({});
@@ -45,7 +41,7 @@ export function StackServicesPage() {
         {Object.entries(services).map(([name, value]) => (
           <div key={name} className="stat-card" style={{ textAlign: 'left' }}>
             <div style={{ fontSize: '1.4rem', marginBottom: '.4rem' }}>
-              {serviceIcons[name] ?? '🔧'} {serviceLabel(name, value.product)}
+              {serviceIcons[name] ?? ''} {serviceLabel(name, value.product)}
             </div>
             <div style={{ marginBottom: '.25rem' }}>
               {t.common.status}:{' '}

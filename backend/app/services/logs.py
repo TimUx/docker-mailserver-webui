@@ -3,9 +3,17 @@ import subprocess
 from pathlib import Path
 
 from app.core.config import get_settings
+from app.services.docker_cli import docker_exec
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+_DMS_LOG_FILES: dict[str, str] = {
+    "fail2ban": "/var/log/mail/fail2ban.log",
+    "rspamd": "/var/log/mail/rspamd.log",
+    "clamav": "/var/log/mail/clamav.log",
+    "freshclam": "/var/log/mail/freshclam.log",
+}
 
 
 def tail_file(path: Path, lines: int = 200, search: str | None = None) -> list[str]:
@@ -17,13 +25,17 @@ def tail_file(path: Path, lines: int = 200, search: str | None = None) -> list[s
     return content[-lines:]
 
 
-def docker_logs(container: str, lines: int = 200, search: str | None = None) -> list[str]:
-    """Fetch the last *lines* log lines from a running Docker container.
+def _tail_container_file(path: str, lines: int = 200, search: str | None = None) -> list[str]:
+    result = docker_exec(settings.dms_container_name, ["tail", "-n", str(lines), path], timeout=15)
+    if not result.ok:
+        return []
+    content = result.stdout.splitlines()
+    if search:
+        content = [line for line in content if search.lower() in line.lower()]
+    return content[-lines:]
 
-    Uses ``docker logs --tail`` to retrieve combined stdout/stderr.
-    Returns an empty list if the docker command fails or times out,
-    allowing callers to fall back to file-based log sources.
-    """
+
+def docker_logs(container: str, lines: int = 200, search: str | None = None) -> list[str]:
     try:
         result = subprocess.run(
             ["docker", "logs", "--tail", str(lines), container],
@@ -42,11 +54,12 @@ def docker_logs(container: str, lines: int = 200, search: str | None = None) -> 
 
 def get_logs(log_type: str, lines: int = 200, search: str | None = None) -> list[str]:
     if log_type == "mailserver":
-        # Prefer docker logs; fall back to mounted log file
         result = docker_logs(settings.dms_container_name, lines, search)
         if result:
             return result
         return tail_file(Path(settings.mail_log_path) / "mail.log", lines, search)
+    if log_type in _DMS_LOG_FILES:
+        return _tail_container_file(_DMS_LOG_FILES[log_type], lines, search)
     if log_type == "imapsync":
         log_dir = Path(settings.imapsync_log_path)
         if not log_dir.exists():
