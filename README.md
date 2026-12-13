@@ -71,28 +71,6 @@
 
 ---
 
-## Quick Start
-
-```bash
-# 1. Clone
-git clone https://github.com/SurMod/docker-mailserver-webui.git
-cd docker-mailserver-webui
-
-# 2. Configure
-cp .env.example .env
-# Edit .env — set at minimum:
-#   SECRET_KEY=<openssl rand -hex 32>
-#   ADMIN_EMAIL=admin@yourdomain.com
-#   ADMIN_PASSWORD=<strong-password>
-#   DMS_CONTAINER_NAME=<your-mailserver-container>
-
-# 3. Run
-docker compose up -d
-```
-
-Open `http://localhost:8080` and log in.
-
----
 
 ## Configuration
 
