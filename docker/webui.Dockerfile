@@ -5,10 +5,10 @@ COPY frontend/src ./src
 COPY VERSION ../VERSION
 RUN npm install && npm run build
 
-FROM python:3.12-bookworm
+FROM python:3.12-slim-bookworm
 
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     nginx supervisor gettext-base ca-certificates curl gnupg \
     && install -m 0755 -d /etc/apt/keyrings \
     && curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \

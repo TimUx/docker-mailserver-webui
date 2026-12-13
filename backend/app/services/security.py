@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives import hashes
-from jose import jwt
+import jwt
 from passlib.context import CryptContext
 
 from app.core.config import get_settings
