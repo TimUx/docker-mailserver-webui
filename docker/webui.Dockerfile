@@ -15,6 +15,8 @@ RUN apk add --no-cache \
 RUN apk add --no-cache --virtual .build-deps \
     gcc musl-dev libffi-dev libpq-dev
 
+RUN pip install --no-cache-dir --upgrade pip setuptools
+
 COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt \
     && apk del .build-deps
