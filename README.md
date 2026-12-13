@@ -3,11 +3,16 @@
 > Modern, secure admin panel for [docker-mailserver](https://github.com/docker-mailserver/docker-mailserver). 21 pages, 14 languages, mobile-ready.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![GitHub Release](https://img.shields.io/github/v/release/SurMod/docker-mailserver-webui?display_name=tag)](https://github.com/SurMod/docker-mailserver-webui/releases)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/Frontend-React_+_TypeScript-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![DMS v16+](https://img.shields.io/badge/DMS-v16_%7C_v17-green)](https://github.com/docker-mailserver/docker-mailserver)
+[![GHCR](https://img.shields.io/badge/GHCR-docker--mailserver--webui-181717?logo=github&logoColor=white)](https://github.com/SurMod/docker-mailserver-webui/pkgs/container/docker-mailserver-webui)
 [![Multi-arch](https://img.shields.io/badge/Arch-amd64_%7C_arm64-orange)](https://github.com/SurMod/docker-mailserver-webui/pkgs/container/docker-mailserver-webui)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![React](https://img.shields.io/badge/Frontend-React_+_TypeScript-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![DMS v16+](https://img.shields.io/badge/DMS-v16_%7C_v17-green)](https://github.com/docker-mailserver/docker-mailserver)
+
 
 <p align="center">
   <img src="docs/screenshots/01-login.png" alt="Login" width="80%">
