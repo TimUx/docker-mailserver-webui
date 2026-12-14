@@ -5,7 +5,7 @@ psycopg[binary]==3.3.10
 alembic==1.20.1
 pydantic-settings==2.16.3
 python-jose[cryptography]==3.5.0
-passlib[argon2]==1.7.4
+passlib[argon2]==1.9.6
 cryptography==50.0.2
 python-multipart==0.0.33
 httpx==0.28.1
