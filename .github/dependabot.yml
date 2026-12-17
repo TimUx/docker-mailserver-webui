@@ -11,6 +11,9 @@ updates:
     groups:
       python:
         update-types: ["minor", "patch"]
+    # Stores the passwords, and 1.9 comes from a new maintainer: changed by hand.
+    ignore:
+      - dependency-name: "passlib"
 
   - package-ecosystem: "npm"
     directory: "/frontend"
@@ -20,6 +23,9 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # These only work when updated together.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       frontend:
         update-types: ["minor", "patch"]
 
@@ -30,6 +36,12 @@ updates:
       day: "monday"
     cooldown:
       default-days: 7
+    # New Node and Python series are changed by hand (Node only LTS).
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

@@ -8,6 +8,17 @@ for secret_file in /run/secrets/*; do
   export "$var_name"="$(cat "$secret_file")"
 done
 
+# The secret may also be called webui_secret_key, so it does not clash with
+# other services in the same compose file.
+if [ -z "${SECRET_KEY:-}" ] && [ -n "${WEBUI_SECRET_KEY:-}" ]; then
+  export SECRET_KEY="$WEBUI_SECRET_KEY"
+fi
+
+# uvicorn runs as webui since v1.0.22. Volumes created by older versions belong
+# to root, and then the database is read-only.
+chown -R webui:webui /app/data /var/log/webui /var/log/imapsync \
+  || echo "WARNING: could not change the owner of the data folders" >&2
+
 # Grant docker.sock access to the webui user so uvicorn can run docker exec
 if [ -S /var/run/docker.sock ]; then
   DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)

@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { useTranslation } from '../i18n';
@@ -23,9 +24,9 @@ const LEVEL_COLORS: Record<LogLevel, string> = {
   none: 'transparent',
 };
 
-function highlightSearch(line: string, search: string): (string | JSX.Element)[] {
+function highlightSearch(line: string, search: string): (string | React.JSX.Element)[] {
   if (!search) return [line];
-  const parts: (string | JSX.Element)[] = [];
+  const parts: (string | React.JSX.Element)[] = [];
   const lower = line.toLowerCase();
   const needle = search.toLowerCase();
   let idx = 0;

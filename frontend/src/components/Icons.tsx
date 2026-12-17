@@ -1,3 +1,4 @@
+import type React from 'react';
 type P = { size?: number; className?: string };
 
 const s = (size = 18) => ({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const });
@@ -217,7 +218,7 @@ export const LogoClamav = ({ size = 28 }: P) => (
 );
 
 // Map service key → logo component
-export const SERVICE_LOGOS: Record<string, (p: P) => JSX.Element> = {
+export const SERVICE_LOGOS: Record<string, (p: P) => React.JSX.Element> = {
   mailserver: LogoMailserver,
   rspamd: LogoRspamd,
   redis: LogoValkey,

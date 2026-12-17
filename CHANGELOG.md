@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.35
+
+### Fixed
+- The database was read-only for anyone upgrading from a version before 1.0.22, because the volume still belonged to root. Nothing could be saved, and the panel returned 502 if the admin email or password had changed. The container now corrects the owner at startup.
+- A Docker secret called `webui_secret_key` was ignored, so a random key was used and every restart closed all sessions.
+
+### Security
+- The auto-generated `SECRET_KEY` is no longer written to the log.
+
+### Changed
+- Updated React 19, Zustand 5, TypeScript 7, Vite, the Python packages and the GitHub Actions.
+
 ## 1.0.34
 
 ### Security

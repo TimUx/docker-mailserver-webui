@@ -94,7 +94,7 @@ secrets:
     file: ./secrets/admin_password.txt
 ```
 
-Files in `/run/secrets/` are automatically exported as uppercase environment variables (`secret_key` → `SECRET_KEY`).
+Files in `/run/secrets/` are automatically exported as uppercase environment variables (`secret_key` → `SECRET_KEY`). The secret key file can also be called `webui_secret_key`.
 
 ---
 

@@ -6,7 +6,7 @@ set -eu
 
 image="${1:?usage: $0 <image>}"
 id="webui-smoke-$$"
-trap 'docker rm -f "$id" "$id-rspamd" >/dev/null 2>&1 || true; docker network rm "$id" >/dev/null 2>&1 || true' EXIT
+trap 'docker rm -f "$id" "$id-rspamd" >/dev/null 2>&1 || true; docker network rm "$id" >/dev/null 2>&1 || true; docker volume rm "$id" >/dev/null 2>&1 || true' EXIT
 trap 'exit 1' INT TERM
 
 fail() { echo "FAIL: $1" >&2; docker logs "$id" >&2 || true; exit 1; }
@@ -24,7 +24,10 @@ leftovers="$(docker run --rm --entrypoint find "$image" / -xdev \( -name 'setupt
 echo "ok: no pip or setuptools in the image"
 
 docker network create "$id" >/dev/null
-docker run -d --name "$id" --network "$id" -e SECRET_KEY=smoke-test \
+# A volume from before v1.0.22: the folder and the database belong to root.
+docker run --rm -v "$id:/app/data" --entrypoint sh "$image" -c \
+  'touch /app/data/webui.db && chown -R root:root /app/data'
+docker run -d --name "$id" --network "$id" -v "$id:/app/data" -e WEBUI_SECRET_KEY=smoke-test \
   -e RSPAMD_WEB_HOST=smoke-rspamd:11334 "$image" >/dev/null
 
 i=0
@@ -33,6 +36,10 @@ until [ "$(docker inspect -f '{{.State.Health.Status}}' "$id")" = healthy ]; do
   sleep 1
 done
 echo "ok: healthy with an unresolvable RSPAMD_WEB_HOST"
+docker exec -u webui "$id" test -w /app/data/webui.db || fail "webui cannot write to the database"
+echo "ok: database of an old root-owned volume is writable"
+if docker logs "$id" 2>&1 | grep -q 'default insecure value'; then fail "WEBUI_SECRET_KEY was ignored"; fi
+echo "ok: WEBUI_SECRET_KEY is used as SECRET_KEY"
 expect 200 http://127.0.0.1/health
 expect 200 http://127.0.0.1/
 expect 401 http://127.0.0.1/rspamd-ui/

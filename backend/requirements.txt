@@ -10,6 +10,6 @@ cryptography==51.0.1
 python-multipart==0.0.34
 httpx==0.29.0
 email-validator==2.4.0
-pyotp==2.9.0
+pyotp==2.12.4
 qrcode[pil]==8.2
 supervisor==4.3.0

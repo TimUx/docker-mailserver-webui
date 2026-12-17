@@ -58,9 +58,8 @@ def _validate_settings(s: Settings) -> Settings:
         _logger.critical(
             "SECRET_KEY is using the default insecure value! "
             "Auto-generating a random key for this session. "
-            "Set SECRET_KEY in your environment for persistent sessions. "
-            "Example: SECRET_KEY=%s",
-            generated,
+            "Set SECRET_KEY in your environment for persistent sessions "
+            "(generate one with: openssl rand -hex 32)."
         )
         s.secret_key = generated
     if s.admin_password == _INSECURE_ADMIN_PASSWORD:
