@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.34
+
+### Security
+- Fixes CVE-2025-47273, CVE-2026-59890 and GHSA-xmj3-9gf7-h52w. The image no longer contains `pip` (which bundles setuptools 70.3.0) or the second Python that Alpine's `supervisor` package pulled in.
+- React Router 7 fixes the open redirect advisories of version 6.
+
+### Changed
+- Updated fastapi, uvicorn, sqlalchemy, pydantic-settings, python-multipart, httpx and qrcode.
+- `frontend/package-lock.json` is now in the repository, so every build uses the same packages.
+- Dependabot looks in the right folders, groups its updates and runs once a week.
+
+### Fixed
+- The image was missing `favicon.svg`.
+
+### Removed
+- `backend/Dockerfile` and `frontend/Dockerfile`, which nothing used. The image is built from `docker/webui.Dockerfile`.
+
 ## Unreleased
 
 ### Added

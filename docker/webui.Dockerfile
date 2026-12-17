@@ -1,25 +1,31 @@
 FROM node:24-alpine AS frontend-build
 WORKDIR /frontend
-COPY frontend/package.json frontend/tsconfig.json frontend/vite.config.ts frontend/index.html ./
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/tsconfig.json frontend/vite.config.ts frontend/index.html ./
+COPY frontend/public ./public
 COPY frontend/src ./src
 COPY VERSION ../VERSION
-RUN npm install && npm run build
+RUN npm run build
+
+FROM python:3.12-alpine AS backend-build
+RUN apk add --no-cache gcc musl-dev libffi-dev libpq-dev
+COPY backend/requirements.txt /tmp/req/
+# --without-pip: pip bundles an old setuptools that scanners report. The venv is
+# filled from outside, so the final image needs neither of them.
+RUN python -m venv --without-pip /opt/venv \
+    && pip --python /opt/venv/bin/python install --no-cache-dir \
+        -r /tmp/req/requirements.txt
 
 FROM python:3.12-alpine
 
 WORKDIR /app
-RUN apk add --no-cache \
-    nginx supervisor gettext ca-certificates curl docker-cli \
-    libpq
+RUN apk add --no-cache nginx gettext ca-certificates curl docker-cli libpq \
+    && pip uninstall -y --root-user-action=ignore pip \
+    && rm -rf /usr/local/lib/python3.12/ensurepip
 
-RUN apk add --no-cache --virtual .build-deps \
-    gcc musl-dev libffi-dev libpq-dev
-
-RUN pip install --no-cache-dir --upgrade pip setuptools
-
-COPY backend/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt \
-    && apk del .build-deps
+COPY --from=backend-build /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 COPY backend/app ./app
 COPY VERSION ./VERSION
@@ -40,4 +46,4 @@ EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --start-interval=2s --retries=3 \
     CMD curl -fsS --noproxy '*' -o /dev/null http://127.0.0.1/health || exit 1
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
+CMD ["supervisord", "-n", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

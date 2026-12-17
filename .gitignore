@@ -4,8 +4,7 @@ __pycache__/
 node_modules/
 frontend/dist/
 .env
+.env.local
 logs/
 *.db
-frontend/package-lock.json
 frontend/tsconfig.tsbuildinfo
-frontend/dist/

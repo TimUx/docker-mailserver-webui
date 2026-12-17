@@ -34,6 +34,7 @@ services:
     volumes:
       - mailserver-data:/var/mail-state
       - mailserver-config:/tmp/docker-mailserver
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       - DMS_CONTAINER_NAME=mailserver
       - SECRET_KEY=change-me-to-a-random-string

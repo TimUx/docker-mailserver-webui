@@ -18,6 +18,11 @@ expect() {
   echo "ok: $expected $*"
 }
 
+# pip bundles an old setuptools with known CVEs; the image must not ship either.
+leftovers="$(docker run --rm --entrypoint find "$image" / -xdev \( -name 'setuptools-*.dist-info' -o -name 'pip-*' \))"
+[ -z "$leftovers" ] || { echo "FAIL: pip or setuptools in the image: $leftovers" >&2; exit 1; }
+echo "ok: no pip or setuptools in the image"
+
 docker network create "$id" >/dev/null
 docker run -d --name "$id" --network "$id" -e SECRET_KEY=smoke-test \
   -e RSPAMD_WEB_HOST=smoke-rspamd:11334 "$image" >/dev/null

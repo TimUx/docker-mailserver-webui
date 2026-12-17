@@ -1,33 +1,43 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "daily"
-    open-pull-requests-limit: 5
-    pull-request-branch-name:
-      separator: "/"
-
   - package-ecosystem: "pip"
-    directory: "/"
+    directory: "/backend"
     schedule:
-      interval: "daily"
-    open-pull-requests-limit: 5
-    pull-request-branch-name:
-      separator: "/"
+      interval: "weekly"
+      day: "monday"
+    # Wait a week before proposing a new version. Security fixes are not delayed.
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      frontend:
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "docker"
-    directory: "/"
+    directory: "/docker"
     schedule:
-      interval: "daily"
-    open-pull-requests-limit: 5
-    pull-request-branch-name:
-      separator: "/"
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
 
-  - package-ecosystem: "composer"
+  - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
-    open-pull-requests-limit: 5
-    pull-request-branch-name:
-      separator: "/"
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
