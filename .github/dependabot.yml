@@ -1,55 +1,98 @@
+# Avisos de actualizaciones. Llegan juntas en una sola propuesta y nada se fusiona solo.
 version: 2
 updates:
-  - package-ecosystem: "pip"
-    directory: "/backend"
+  - package-ecosystem: "docker-compose"
+    directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
-    # Wait a week before proposing a new version. Security fixes are not delayed.
+    open-pull-requests-limit: 2
     cooldown:
       default-days: 7
     groups:
-      python:
+      contenedores:
+        patterns: ["*"]
         update-types: ["minor", "patch"]
-    # Stores the passwords, and 1.9 comes from a new maintainer: changed by hand.
     ignore:
-      - dependency-name: "passlib"
+      # Bases de datos: solo parches. Los saltos de versión se hacen a mano y con copia.
+      - dependency-name: "mariadb"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "mysql"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "percona"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "*/mariadb*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "*/mysql*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Estos guardan datos con su propio formato: nunca un salto grande solo.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*/postgres*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "postgis/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "mongo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "redis"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "valkey/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "elasticsearch"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "nextcloud"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "odoo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "prestashop/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "ghcr.io/surmod/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*/docker-odoo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*/docker-nextcloud"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
       interval: "weekly"
       day: "monday"
+    open-pull-requests-limit: 2
     cooldown:
       default-days: 7
     groups:
-      # These only work when updated together.
-      react:
-        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
-      frontend:
+      paquetes:
+        patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # Los cambios de versión grande se hacen a mano. Los avisos de seguridad llegan igual.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
-  - package-ecosystem: "docker"
-    directory: "/docker"
+  - package-ecosystem: "pip"
+    directory: "/backend"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
+    open-pull-requests-limit: 2
     cooldown:
       default-days: 7
-    # New Node and Python series are changed by hand (Node only LTS).
+    groups:
+      paquetes:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
-      - dependency-name: "node"
+      # Los cambios de versión grande se hacen a mano. Los avisos de seguridad llegan igual.
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "python"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
+    open-pull-requests-limit: 1
     cooldown:
       default-days: 7
     groups:
-      actions:
+      acciones:
         patterns: ["*"]
