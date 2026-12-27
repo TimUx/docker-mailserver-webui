@@ -334,6 +334,7 @@ export const ja: Translations = {
     settings_saved: '✔ 設定を保存しました',
     save_failed: '✘ 保存に失敗しました',
     save_mail_config: 'メールサーバー設定を保存',
+    env_outdated: 'お使いの docker-mailserver はこれらの変数を読み込みません。ファイル内の名前を変更してください：',
     mail_config_saved: '✔ 保存しました — DMS を再起動して適用',
     change_password: 'パスワード変更',
     change_password_desc: 'この管理画面にログインするための管理者パスワードを変更します。',

@@ -332,6 +332,7 @@ export type Translations = {
     settings_saved: string;
     save_failed: string;
     save_mail_config: string;
+    env_outdated: string;
     mail_config_saved: string;
     change_password: string;
     change_password_desc: string;

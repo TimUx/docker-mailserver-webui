@@ -334,6 +334,7 @@ export const ko: Translations = {
     settings_saved: '✔ 설정 저장됨',
     save_failed: '✘ 저장 실패',
     save_mail_config: '메일 서버 설정 저장',
+    env_outdated: '사용 중인 docker-mailserver 버전은 이 변수를 무시합니다. 파일에서 이름을 바꾸세요:',
     mail_config_saved: '✔ 저장됨 — DMS를 재시작하여 적용',
     change_password: '비밀번호 변경',
     change_password_desc: '이 관리 인터페이스에 로그인하는 관리자 비밀번호를 변경합니다.',

@@ -86,6 +86,10 @@ def add_relay_auth(domain: str, username: str, password: str) -> dict:
 
 
 def delete_relay(domain: str) -> dict:
+    # Since v18.1 DMS removes both entries itself, without racing its own change detection.
+    ok, out = _exec_setup(["relay", "del", domain])
+    if ok:
+        return {"ok": True, "message": out or "Relay removed"}
     r1 = _delete_line(_RELAYMAP, domain)
     r2 = _delete_line(_SASL_PASSWD, domain)
     return {"ok": r1 or r2, "message": "Relay removed"}

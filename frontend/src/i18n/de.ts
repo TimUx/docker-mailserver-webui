@@ -334,6 +334,7 @@ export const de: Translations = {
     settings_saved: '✔ Einstellungen gespeichert',
     save_failed: '✘ Speichern fehlgeschlagen',
     save_mail_config: 'Mailserver-Konfiguration speichern',
+    env_outdated: 'Ihre docker-mailserver-Version ignoriert diese Variablen. Benennen Sie sie in der Datei um:',
     mail_config_saved: '✔ Gespeichert — DMS neu starten zum Anwenden',
     change_password: 'Passwort ändern',
     change_password_desc: 'Ändern Sie das Admin-Passwort für die Anmeldung an dieser Web-Oberfläche.',

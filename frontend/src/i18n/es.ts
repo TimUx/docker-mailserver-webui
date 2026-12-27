@@ -334,6 +334,7 @@ export const es: Translations = {
     settings_saved: '✔ Ajustes guardados',
     save_failed: '✘ Error al guardar',
     save_mail_config: 'Guardar configuración del servidor',
+    env_outdated: 'Tu versión de docker-mailserver ya no lee estas variables. Cámbiales el nombre en el archivo:',
     mail_config_saved: '✔ Guardado — reinicia DMS para aplicar',
     change_password: 'Cambiar contraseña',
     change_password_desc: 'Cambia la contraseña de administrador usada para acceder a esta interfaz web.',

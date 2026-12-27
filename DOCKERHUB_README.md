@@ -2,7 +2,7 @@
 
 Modern, secure admin panel for [docker-mailserver](https://github.com/docker-mailserver/docker-mailserver).
 
-**23 pages** | **14 languages** | **DMS v16 & v17** | **Multi-arch (amd64 + arm64)**
+**23 pages** | **14 languages** | **DMS v16, v17 & v18** | **Multi-arch (amd64 + arm64)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Source-181717?logo=github)](https://github.com/SurMod/docker-mailserver-webui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/SurMod/docker-mailserver-webui/blob/main/LICENSE)
@@ -54,7 +54,7 @@ Open `http://your-server` and log in with your admin credentials.
 | **Pages** | Dashboard, Accounts, Domains, Aliases, DKIM, DNS Wizard, MTA-STS, Autodiscover, Mail Profiles, Observability, Fail2Ban, Relay Hosts, Restrictions, Rspamd UI, Mail Stats, Mail Queue, IMAPSync, Backup, Logs, Settings, Dovecot Master, Login, 2FA Setup |
 | **Languages** | EN, DE, ES, FR, IT, PT, NL, PL, RU, ZH, JA, KO, AR, TR — auto-detected |
 | **Security** | JWT auth, 2FA/TOTP, CSRF protection, bcrypt passwords, audit logging, encrypted credentials |
-| **DMS** | v16 and v17 fully supported, auto-detects version and service layout |
+| **DMS** | v16, v17 and v18 fully supported, auto-detects version and service layout |
 | **UI** | Mobile-first responsive, dark/light theme, pure SVG icons |
 | **Wizards** | DNS record generator, MTA-STS policy wizard, Autodiscover setup generator |
 

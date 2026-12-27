@@ -334,6 +334,7 @@ export const ru: Translations = {
     settings_saved: '✔ Настройки сохранены',
     save_failed: '✘ Ошибка сохранения',
     save_mail_config: 'Сохранить конфигурацию почтового сервера',
+    env_outdated: 'Ваша версия docker-mailserver не читает эти переменные. Переименуйте их в файле:',
     mail_config_saved: '✔ Сохранено — перезапустите DMS для применения',
     change_password: 'Сменить пароль',
     change_password_desc: 'Сменить пароль администратора для входа в этот веб-интерфейс.',

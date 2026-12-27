@@ -63,6 +63,7 @@ export function SettingsPage() {
   const [dmsEnvSchema, setDmsEnvSchema] = useState<DmsEnvField[]>([]);
   const [dmsEnvValues, setDmsEnvValues] = useState<Record<string, string>>({});
   const [dmsEnvPath, setDmsEnvPath] = useState('');
+  const [dmsEnvOutdated, setDmsEnvOutdated] = useState<{ key: string; use: string }[]>([]);
   const [dmsEnvSaveState, setDmsEnvSaveState] = useState<SaveState>('idle');
   const [dmsEnvError, setDmsEnvError] = useState('');
 
@@ -120,6 +121,7 @@ export function SettingsPage() {
         setDmsEnvSchema(r.data.schema ?? []);
         setDmsEnvValues(r.data.values ?? {});
         setDmsEnvPath(r.data.path ?? '');
+        setDmsEnvOutdated(r.data.outdated ?? []);
         setDmsEnvError('');
       })
       .catch(() => setDmsEnvError('Could not read mailserver.env — make sure the path is correct and the file is mounted into the container.'));
@@ -289,6 +291,14 @@ export function SettingsPage() {
       {activeTab === 'email' && (
         <>
           <p style={{ fontSize: '.9rem', opacity: .8 }}>{t.settings.email_desc(dmsEnvPath || 'mailserver.env')}</p>
+          {dmsEnvOutdated.length > 0 && (
+            <div style={{ color: 'var(--color-warn, #f59e0b)', fontSize: '.9rem' }}>
+              <p>{t.settings.env_outdated}</p>
+              <ul>
+                {dmsEnvOutdated.map((v) => <li key={v.key}><code>{v.key}</code>{v.use && <> → <code>{v.use}</code></>}</li>)}
+              </ul>
+            </div>
+          )}
           {dmsEnvError && (
             <p style={{ color: 'var(--color-warn, #f59e0b)', fontSize: '.9rem' }}>{dmsEnvError}</p>
           )}

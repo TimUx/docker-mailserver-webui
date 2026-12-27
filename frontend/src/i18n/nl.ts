@@ -334,6 +334,7 @@ export const nl: Translations = {
     settings_saved: '✔ Instellingen opgeslagen',
     save_failed: '✘ Opslaan mislukt',
     save_mail_config: 'Mailserverconfiguratie opslaan',
+    env_outdated: 'Je versie van docker-mailserver negeert deze variabelen. Hernoem ze in het bestand:',
     mail_config_saved: '✔ Opgeslagen — herstart DMS om toe te passen',
     change_password: 'Wachtwoord wijzigen',
     change_password_desc: 'Wijzig het beheerderswachtwoord voor deze webinterface.',

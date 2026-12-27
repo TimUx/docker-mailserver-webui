@@ -2,6 +2,8 @@
 import os
 import re
 
+from app.services.dms import DmsVersion
+
 # Regex that matches a valid KEY=value line (ignores comments and blanks)
 _LINE_RE = re.compile(r'^([A-Za-z_][A-Za-z0-9_]*)=(.*)$')
 
@@ -41,8 +43,40 @@ DMS_ENV_SETTINGS: list[dict] = [
     {"key": "ONE_DIR",             "type": "bool",   "default": "1",           "group": "System",    "label": "One Directory Layout"},
 ]
 
+# Settings that only exist since DMS v18.
+_V18_SETTINGS: list[dict] = [
+    {"key": "ENABLE_OPENDKIM",     "type": "bool",   "default": "0",           "group": "Services",  "label": "Enable OpenDKIM"},
+    {"key": "ENABLE_OPENDMARC",    "type": "bool",   "default": "0",           "group": "Services",  "label": "Enable OpenDMARC"},
+    {"key": "ENABLE_POLICYD_SPF",  "type": "bool",   "default": "0",           "group": "Services",  "label": "Enable policyd-spf"},
+    {"key": "RSPAMD_DMARC_REPORTS", "type": "bool",  "default": "0",           "group": "Services",  "label": "Send DMARC Reports (Rspamd)"},
+    {"key": "ENABLE_SHARED_MAILBOXES", "type": "bool", "default": "0",         "group": "Services",  "label": "Enable Shared Mailboxes"},
+    {"key": "DMS_TLS_LEVEL",       "type": "select", "default": "modern",      "group": "Security",  "label": "TLS Level",
+     "options": ["modern", "intermediate", "hyper-modern"]},
+    {"key": "DMS_TRUSTED_NETWORKS", "type": "text",  "default": "none",        "group": "Network",   "label": "Trusted Networks"},
+]
+# Before v18, Amavis was the default anti-spam service. Since v18 it is Rspamd.
+_LEGACY_DEFAULTS = {"ENABLE_AMAVIS": "1"}
+_V18_DEFAULTS = {"ENABLE_RSPAMD": "1", "ENABLE_AMAVIS": "0"}
+# Variables DMS v18 no longer reads -> their replacement ("" if there is none).
+_V18_REMOVED = {"PERMIT_DOCKER": "DMS_TRUSTED_NETWORKS", "TLS_LEVEL": "DMS_TLS_LEVEL", "NETWORK_INTERFACE": ""}
+
 # Set of all known keys for validation
-_KNOWN_KEYS: set[str] = {s["key"] for s in DMS_ENV_SETTINGS}
+_KNOWN_KEYS: set[str] = {s["key"] for s in DMS_ENV_SETTINGS + _V18_SETTINGS}
+
+
+def settings_for(version: DmsVersion | None) -> list[dict]:
+    """Settings and defaults of this DMS version. An unknown version gets the ones of v17."""
+    v18 = version is not None and version.major >= 18
+    defaults = _V18_DEFAULTS if v18 else _LEGACY_DEFAULTS
+    schema = DMS_ENV_SETTINGS + (_V18_SETTINGS if v18 else [])
+    return [{**s, "default": defaults.get(s["key"], s["default"])} for s in schema]
+
+
+def outdated(values: dict[str, str], version: DmsVersion | None) -> list[dict]:
+    """Variables in the file that this DMS version ignores, with the name to use instead."""
+    if version is None or version.major < 18:
+        return []
+    return [{"key": k, "use": use} for k, use in _V18_REMOVED.items() if values.get(k, "").strip("\"' ")]
 
 
 def read_mailserver_env(path: str) -> dict[str, str]:

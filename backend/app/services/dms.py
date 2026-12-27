@@ -77,7 +77,7 @@ def clamav_enabled(info: ContainerInfo) -> bool:
 def valkey_enabled(info: ContainerInfo) -> bool:
     """DMS v17 uses ENABLE_RSPAMD_VALKEY, older releases ENABLE_RSPAMD_REDIS.
 
-    When unset, DMS defaults it to the value of ENABLE_RSPAMD.
+    When unset, DMS defaults it to the value of ENABLE_RSPAMD, which is on by default since v18.
     """
     version = version_of(info)
     names = ["ENABLE_RSPAMD_VALKEY", "ENABLE_RSPAMD_REDIS"]
@@ -86,4 +86,4 @@ def valkey_enabled(info: ContainerInfo) -> bool:
     for name in (*names, "ENABLE_RSPAMD"):
         if info.env.get(name, "").strip():
             return _enabled(info.env[name])
-    return False
+    return version is not None and version.major >= 18

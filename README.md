@@ -11,7 +11,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![React](https://img.shields.io/badge/Frontend-React_+_TypeScript-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![DMS v16+](https://img.shields.io/badge/DMS-v16_%7C_v17-green)](https://github.com/docker-mailserver/docker-mailserver)
+[![DMS v16+](https://img.shields.io/badge/DMS-v16_%7C_v17_%7C_v18-green)](https://github.com/docker-mailserver/docker-mailserver)
 
 
 <p align="center">
@@ -64,7 +64,7 @@
 | **Pages** | Dashboard, Accounts, Domains, Aliases, DKIM, DNS Wizard, MTA-STS, Autodiscover, Mail Profiles, Observability, Fail2Ban, Relay Hosts, Restrictions, Rspamd UI, Mail Stats, Mail Queue, IMAPSync, Backup, Logs, Settings, Dovecot Master, Login, 2FA Setup |
 | **Languages** | 🇬🇧 🇩🇪 🇪🇸 🇫🇷 🇮🇹 🇵🇹 🇳🇱 🇵🇱 🇷🇺 🇨🇳 🇯🇵 🇰🇷 🇸🇦 🇹🇷 — auto-detected, dropdown selector |
 | **Security** | JWT auth, 2FA/TOTP, CSRF protection, bcrypt passwords, audit logging, encrypted credentials |
-| **DMS versions** | v16 and v17 fully supported, auto-detects version and service layout |
+| **DMS versions** | v16, v17 and v18 fully supported, auto-detects version and service layout |
 | **Responsive** | Mobile-first with dark/light theme |
 | **Icons** | Pure SVG — no emoji dependency, renders everywhere |
 | **No docker.sock abuse** | Only uses `docker exec` for specific DMS commands |
@@ -123,14 +123,14 @@ All configuration is done via environment variables in `docker-compose.yml`:
 | `ADMIN_PASSWORD` | `ChangeMe123!` | Initial admin password — **change immediately** |
 | `DMS_CONTAINER_NAME` | `mail-server` | Your docker-mailserver container name |
 | `DATABASE_URL` | `sqlite:///./data/webui.db` | SQLite (default) or PostgreSQL |
-| `RSPAMD_CONTAINER_NAME` | `mail-rspamd` | Rspamd container (same as DMS for v17 internal) |
-| `REDIS_CONTAINER_NAME` | `mail-redis` | Redis/Valkey container (same as DMS for v17 internal) |
-| `CLAMAV_CONTAINER_NAME` | `mail-clamav` | ClamAV container (same as DMS for v17 internal) |
+| `RSPAMD_CONTAINER_NAME` | `mail-rspamd` | Rspamd container (same as DMS for v17+ internal) |
+| `REDIS_CONTAINER_NAME` | `mail-redis` | Redis/Valkey container (same as DMS for v17+ internal) |
+| `CLAMAV_CONTAINER_NAME` | `mail-clamav` | ClamAV container (same as DMS for v17+ internal) |
 | `LOG_LEVEL` | `INFO` | Logging verbosity |
 
 > All settings can also be changed at runtime via **Settings → Application Settings**.
 
-**DMS v17 with internal services** — point all container names to the same container:
+**DMS v17 or later with internal services** — point all container names to the same container:
 
 ```yaml
 environment:
@@ -162,6 +162,7 @@ The WebUI communicates with docker-mailserver via `docker exec` commands. No age
 
 | DMS Version | Support | Notes |
 |-------------|---------|-------|
+| **v18** | Full | Rspamd by default, new settings — auto-detected |
 | **v17** | Full | Valkey, new DKIM paths, supervisorctl — auto-detected |
 | **v16** | Full | Redis, Dovecot 2.4, Debian 13 — all supported |
 | **v15** | Partial | Basic features work. OpenDKIM format not supported |

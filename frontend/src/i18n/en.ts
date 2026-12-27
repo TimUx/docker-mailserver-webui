@@ -334,6 +334,7 @@ export const en: Translations = {
     settings_saved: '✔ Settings saved',
     save_failed: '✘ Save failed',
     save_mail_config: 'Save Mail Server Config',
+    env_outdated: 'Your docker-mailserver version ignores these variables. Rename them in the file:',
     mail_config_saved: '✔ Saved — restart DMS to apply',
     change_password: 'Change Password',
     change_password_desc: 'Change the admin password used to log in to this web UI.',

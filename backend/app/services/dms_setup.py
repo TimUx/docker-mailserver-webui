@@ -76,7 +76,13 @@ class DMSSetupService:
         return self._exec(["quota", "set", email, quota])
 
     def list_aliases(self) -> list[str]:
-        out = self._exec(["alias", "list"])
+        try:
+            out = self._exec(["alias", "list"])
+        except DMSSetupError as exc:
+            # DMS reports an error when the last alias was deleted
+            if "nothing to list" in str(exc) or "does not exist" in str(exc):
+                return []
+            raise
         return [line.strip() for line in out.splitlines() if line.strip()]
 
     def add_alias(self, alias: str, destination: str) -> str:

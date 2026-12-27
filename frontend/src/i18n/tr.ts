@@ -334,6 +334,7 @@ export const tr: Translations = {
     settings_saved: '✔ Ayarlar kaydedildi',
     save_failed: '✘ Kaydetme başarısız',
     save_mail_config: 'Posta Sunucusu Yapılandırmasını Kaydet',
+    env_outdated: 'docker-mailserver sürümünüz bu değişkenleri yok sayıyor. Dosyada adlarını değiştirin:',
     mail_config_saved: '✔ Kaydedildi — uygulamak için DMS\'yi yeniden başlatın',
     change_password: 'Şifre Değiştir',
     change_password_desc: 'Bu web arayüzüne giriş yapmak için kullanılan yönetici şifresini değiştirin.',

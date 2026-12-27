@@ -334,6 +334,7 @@ export const zh: Translations = {
     settings_saved: '✔ 设置已保存',
     save_failed: '✘ 保存失败',
     save_mail_config: '保存邮件服务器配置',
+    env_outdated: '您的 docker-mailserver 版本会忽略这些变量，请在文件中重命名：',
     mail_config_saved: '✔ 已保存 — 重启 DMS 以应用',
     change_password: '修改密码',
     change_password_desc: '修改用于登录此管理界面的管理员密码。',

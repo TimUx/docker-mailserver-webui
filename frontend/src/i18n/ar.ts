@@ -334,6 +334,7 @@ export const ar: Translations = {
     settings_saved: '✔ تم حفظ الإعدادات',
     save_failed: '✘ فشل الحفظ',
     save_mail_config: 'حفظ إعدادات خادم البريد',
+    env_outdated: 'يتجاهل إصدار docker-mailserver لديك هذه المتغيرات. أعد تسميتها في الملف:',
     mail_config_saved: '✔ تم الحفظ — أعد تشغيل DMS للتطبيق',
     change_password: 'تغيير كلمة المرور',
     change_password_desc: 'تغيير كلمة مرور المسؤول المستخدمة لتسجيل الدخول إلى واجهة الويب هذه.',

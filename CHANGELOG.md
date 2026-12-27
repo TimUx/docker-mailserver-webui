@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.36
+
+### Added
+- Support for docker-mailserver v18. The settings page follows the defaults of the version you run: since v18, Rspamd is on and Amavis is off unless you say otherwise.
+- The settings page shows the new v18 variables and warns about the ones that no longer exist.
+- Every release is now tested against real v17 and v18 mail servers.
+
+### Fixed
+- Deleting an alias or a Dovecot master user failed when it was the last one on the list.
+- Deleting a relay host uses the server's own command when it has one.
+
+### Changed
+- Updated the Python packages and React Router.
+
 ## 1.0.35
 
 ### Fixed

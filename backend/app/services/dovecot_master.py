@@ -13,7 +13,8 @@ settings = get_settings()
 def list_master_users() -> list[str]:
     result = docker_exec(settings.dms_container_name, ["setup", "dovecot-master", "list"])
     if not result.ok:
-        if "does not exist" in result.output:
+        # DMS reports an error when the list file is missing or empty
+        if "does not exist" in result.output or "nothing to list" in result.output:
             return []
         raise RuntimeError(result.output)
     users = []
