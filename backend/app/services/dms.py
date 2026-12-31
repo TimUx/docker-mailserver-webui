@@ -74,6 +74,10 @@ def clamav_enabled(info: ContainerInfo) -> bool:
     return _enabled(info.env.get("ENABLE_CLAMAV", "0"))
 
 
+def rspamd_enabled(info: ContainerInfo) -> bool:
+    return _enabled(info.env.get("ENABLE_RSPAMD", "0"))
+
+
 def valkey_enabled(info: ContainerInfo) -> bool:
     """DMS v17 uses ENABLE_RSPAMD_VALKEY, older releases ENABLE_RSPAMD_REDIS.
 
