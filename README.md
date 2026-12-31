@@ -131,7 +131,7 @@ The WebUI detects this layout (same container ID, or same name) and the DMS vers
 | Restart of a service | `docker restart <container>` | `supervisorctl restart <program>`; the container is never restarted |
 | New DKIM keys | `${RSPAMD_DKIM_PATH}/<domain>.<selector>.key` | v17+: `/tmp/docker-mailserver/rspamd/dkim/<domain>-<selector>.private` |
 
-Inside DMS, a service that is switched off (`ENABLE_CLAMAV`, `ENABLE_RSPAMD_VALKEY`) is shown as *disabled*. Existing DKIM keys are never overwritten; use a new selector to rotate a key.
+Inside DMS, a service that is switched off (`ENABLE_CLAMAV`, `ENABLE_RSPAMD`, `ENABLE_RSPAMD_VALKEY`) is shown as *disabled*. Existing DKIM keys are never overwritten; use a new selector to rotate a key.
 
 > **When migrating:** names saved under **Settings → Application Settings** override the environment variables. Update them there as well. A saved name without a matching container is logged as a warning at startup. `RSPAMD_WEB_HOST` is the exception: nginx always reads it from the environment.
 

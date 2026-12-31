@@ -168,8 +168,8 @@ class StackIntegrationService:
     # ── Rspamd / mailserver ──────────────────────────────────────────────────
 
     def _rspamd_info(self) -> dict:
-        container = settings.rspamd_container_name
-        state = _container_state(container, inspect_container(container))
+        ctx = _service_context(settings.rspamd_container_name)
+        state = ctx.state
         if state["status"] != "running":
             return state
         request = urllib.request.Request(settings.rspamd_controller_url)
@@ -189,12 +189,10 @@ class StackIntegrationService:
                 result["version"] = str(data["version"])
             return result
         except (urllib.error.URLError, json.JSONDecodeError, TimeoutError) as exc:
-            return {
-                **state,
-                "status": "degraded",
-                "message": f"controller unavailable: {exc}",
-                "dashboard_url": "/rspamd-ui/",
-            }
+            result = self._failed(ctx, f"controller unavailable: {exc}", dms.rspamd_enabled)
+            if result["status"] != "disabled":
+                result["dashboard_url"] = "/rspamd-ui/"
+            return result
 
     def _mailserver_info(self) -> dict:
         container = settings.dms_container_name

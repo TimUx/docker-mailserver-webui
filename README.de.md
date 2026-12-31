@@ -131,7 +131,7 @@ Die WebUI erkennt diesen Aufbau (gleiche Container-ID, sonst gleicher Name) und 
 | Neustart eines Dienstes | `docker restart <container>` | `supervisorctl restart <programm>`; der Container wird nie neu gestartet |
 | Neue DKIM-Schlüssel | `${RSPAMD_DKIM_PATH}/<domain>.<selector>.key` | ab v17: `/tmp/docker-mailserver/rspamd/dkim/<domain>-<selector>.private` |
 
-Ein in DMS abgeschalteter Dienst (`ENABLE_CLAMAV`, `ENABLE_RSPAMD_VALKEY`) wird als *deaktiviert* angezeigt. Vorhandene DKIM-Schlüssel werden nie überschrieben; zum Wechsel einen neuen Selector verwenden.
+Ein in DMS abgeschalteter Dienst (`ENABLE_CLAMAV`, `ENABLE_RSPAMD`, `ENABLE_RSPAMD_VALKEY`) wird als *deaktiviert* angezeigt. Vorhandene DKIM-Schlüssel werden nie überschrieben; zum Wechsel einen neuen Selector verwenden.
 
 > **Bei der Umstellung:** Unter **Einstellungen** gespeicherte Namen überschreiben die Umgebungsvariablen und müssen dort ebenfalls geändert werden. Fehlt der Container zu einem gespeicherten Namen, wird beim Start eine Warnung geloggt. Ausnahme ist `RSPAMD_WEB_HOST`: nginx liest den Wert immer aus der Umgebung.
 

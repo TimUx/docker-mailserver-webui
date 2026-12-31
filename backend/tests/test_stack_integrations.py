@@ -1,4 +1,6 @@
+import io
 import subprocess
+import urllib.error
 from unittest.mock import patch
 
 import pytest
@@ -127,6 +129,41 @@ class TestRedis:
         separate.add("mail-server", env=["DMS_RELEASE=v16.0.1", "ENABLE_RSPAMD_REDIS=0"])
         separate.programs["redis-cli"] = REFUSED
         assert service._redis_info()["status"] == "degraded"
+
+
+class TestRspamd:
+    @pytest.fixture
+    def controller(self):
+        with patch("urllib.request.urlopen", side_effect=urllib.error.URLError("Connection refused")) as urlopen:
+            yield urlopen
+
+    def test_running(self, internal, controller):
+        internal()
+        controller.side_effect = [io.BytesIO(b'{"version": "3.13.0", "scanned": 5}')]
+        info = service._rspamd_info()
+        assert (info["status"], info["version"], info["dashboard_url"]) == ("running", "3.13.0", "/rspamd-ui/")
+
+    @pytest.mark.parametrize("env, status", [
+        ({"ENABLE_RSPAMD": "0"}, "disabled"),
+        ({"ENABLE_RSPAMD": ""}, "disabled"),  # DMS defaults to 0
+        ({"ENABLE_RSPAMD": "1"}, "degraded"),
+    ])
+    def test_controller_unavailable(self, internal, controller, env, status):
+        internal(**env)
+        info = service._rspamd_info()
+        assert info["status"] == status
+        # no link to a web UI that is switched off
+        assert ("dashboard_url" in info) == (status == "degraded")
+
+    def test_separate_is_never_disabled(self, separate, controller):
+        separate.add("mail-server", env=["DMS_RELEASE=v16.0.1", "ENABLE_RSPAMD=0"])
+        info = service._rspamd_info()
+        assert info["status"] == "degraded" and "refused" in info["message"]
+
+    def test_container_down(self, separate, controller):
+        separate.add("mail-rspamd", status="exited")
+        assert service._rspamd_info()["status"] == "down"
+        controller.assert_not_called()
 
 
 class TestClamav:
