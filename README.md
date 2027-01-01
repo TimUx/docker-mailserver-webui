@@ -36,7 +36,7 @@
 
 Docker Mailserver WebUI is a self-hosted administration interface for [Docker Mailserver](https://github.com/docker-mailserver/docker-mailserver). It wraps the official `setup` CLI with a clean browser UI and adds first-class support for IMAPSync job orchestration, DNS record generation, mail client profile delivery, and real-time observability of the entire mail stack.
 
-The interface is fully bilingual (🇬🇧 English / 🇩🇪 German). The language is auto-detected from the browser on first load and can be switched at any time via the 🌐 selector in the sidebar.
+The interface is available in English, German, French, Spanish, Italian, Dutch, Polish and European Portuguese. The language is auto-detected from the browser on first load and can be switched at any time via the 🌐 selector in the sidebar.
 
 ![Login](docs/screenshots/login.svg)
 
@@ -575,3 +575,9 @@ To build locally:
 ```bash
 docker build -t docker-mailserver-webui:local .
 ```
+
+---
+
+## License
+
+[MIT](LICENSE)
