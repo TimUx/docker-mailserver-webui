@@ -7,6 +7,7 @@ from jose import jwt
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app.core import rate_limit
 from app.core.config import PUBLIC_SECRET_KEYS, Settings
@@ -35,13 +36,14 @@ def client():
 
     app.dependency_overrides[get_db] = override
     login_limiter.reset()
-    yield TestClient(app)  # without "with": no lifespan, no real database
+    # Like uvicorn behind nginx. Without "with": no lifespan, no real database.
+    yield TestClient(ProxyHeadersMiddleware(app, trusted_hosts="127.0.0.1"), client=("127.0.0.1", 50000))
     app.dependency_overrides.clear()
     login_limiter.reset()
 
 
 def login(client, password, *, email=EMAIL, ip="192.0.2.1", **headers):
-    return client.post("/api/auth/login", json={"email": email, "password": password}, headers={"X-Real-IP": ip, **headers})
+    return client.post("/api/auth/login", json={"email": email, "password": password}, headers={"X-Forwarded-For": ip, **headers})
 
 
 def test_locked_after_five_failures(client):
@@ -54,8 +56,15 @@ def test_locked_after_five_failures(client):
 
 def test_forged_forwarded_for_does_not_help(client):
     for i in range(5):
-        login(client, "wrong-password", **{"X-Forwarded-For": f"198.51.100.{i}"})
-    assert login(client, PASSWORD, **{"X-Forwarded-For": "198.51.100.99"}).status_code == 429
+        login(client, "wrong-password", ip=f"198.51.100.{i}, 192.0.2.1")  # nginx appends the real address
+    assert login(client, PASSWORD, ip="198.51.100.99, 192.0.2.1").status_code == 429
+
+
+def test_forged_headers_do_not_help_without_nginx(client):
+    direct = TestClient(client.app, client=("192.0.2.9", 50000))
+    for i in range(5):
+        login(direct, "wrong-password", ip=f"198.51.100.{i}", **{"X-Real-IP": f"198.51.100.{i}"})
+    assert login(direct, PASSWORD, ip="198.51.100.99", **{"X-Real-IP": "198.51.100.99"}).status_code == 429
 
 
 def test_other_address_is_not_locked(client):

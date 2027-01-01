@@ -43,9 +43,10 @@ class LoginLimiter:
 
 
 def client_ip(request: Request) -> str:
-    # nginx always overwrites X-Real-IP, and uvicorn listens on localhost only.
-    # X-Forwarded-For would be forgeable: nginx only appends to it.
-    return request.headers.get("x-real-ip") or (request.client.host if request.client else "")
+    # Never read X-Real-IP or X-Forwarded-For here: without nginx in front, clients
+    # can forge them. uvicorn already sets client to the address nginx reports, but
+    # only for connections from a trusted proxy (FORWARDED_ALLOW_IPS, default 127.0.0.1).
+    return request.client.host if request.client else ""
 
 
 login_limiter = LoginLimiter()
