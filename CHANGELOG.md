@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.1 - 2027-01-01
+
 ### Added
 - Support for docker-mailserver v17 with Rspamd, Valkey and ClamAV inside the mailserver container. Layout and DMS version are detected automatically; images referenced by digest show the right version.
 - Valkey is recognised and labelled as such (`product` field in the API).
@@ -17,6 +19,12 @@
 - With DMS v17, DKIM keys are written to `/tmp/docker-mailserver/rspamd/dkim/<domain>-<selector>.private`.
 - Existing DKIM keys are never overwritten. To rotate a key, use a new selector. Domain and selector are strictly validated (a selector may not contain dots).
 - The publish workflow sets the `latest` tag only on the default branch.
+
+### Fixed
+- Rspamd that is switched off inside docker-mailserver (`ENABLE_RSPAMD`) is shown as `disabled` instead of `degraded`.
+
+### Dependencies
+- Backend dependencies updated, including FastAPI 0.170.1, Uvicorn 0.58.0, SQLAlchemy 2.1.10, Psycopg 3.3.11, HTTPX 0.29.0, python-multipart 0.0.37 and cryptography 51.0.1.
 
 ### Security
 - Values of settings that cannot be applied are no longer logged.
