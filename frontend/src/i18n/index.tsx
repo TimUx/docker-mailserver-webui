@@ -1,19 +1,39 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import { en } from './en';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { de } from './de';
+import { en } from './en';
+import { es } from './es';
+import { fr } from './fr';
+import { it } from './it';
+import { nl } from './nl';
+import { pl } from './pl';
+import { pt } from './pt';
 import type { Translations } from './translations';
 
-export type Locale = 'en' | 'de';
+/** Names as shown in the language selector, each in its own language. */
+export const LANGUAGES = {
+  en: 'English',
+  de: 'Deutsch',
+  es: 'Español',
+  fr: 'Français',
+  it: 'Italiano',
+  nl: 'Nederlands',
+  pl: 'Polski',
+  pt: 'Português',
+} as const;
+
+export type Locale = keyof typeof LANGUAGES;
 
 const LOCALE_STORAGE_KEY = 'dms-locale';
 
-const locales: Record<Locale, Translations> = { en, de };
+const locales: Record<Locale, Translations> = { en, de, es, fr, it, nl, pl, pt };
 
 function detectLocale(): Locale {
   const saved = localStorage.getItem(LOCALE_STORAGE_KEY) as Locale | null;
   if (saved && saved in locales) return saved;
-  const lang = navigator.language.split('-')[0].toLowerCase();
-  if (lang in locales) return lang as Locale;
+  for (const tag of navigator.languages) {
+    const lang = tag.split('-')[0].toLowerCase();
+    if (lang in locales) return lang as Locale;
+  }
   return 'en';
 }
 
@@ -31,6 +51,10 @@ const I18nContext = createContext<I18nContextType>({
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(detectLocale);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = (newLocale: Locale) => {
     setLocaleState(newLocale);

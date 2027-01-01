@@ -38,7 +38,7 @@ Docker Mailserver WebUI is a self-hosted administration interface for [Docker Ma
 
 **docker-mailserver v16, v17 and v18 are supported.** The WebUI detects the version and whether Rspamd, Redis/Valkey and ClamAV run inside the mailserver container or in their own. CI checks every change against real containers of all three versions.
 
-The interface is fully bilingual (🇬🇧 English / 🇩🇪 German). The language is auto-detected from the browser on first load and can be switched at any time via the 🌐 selector in the sidebar.
+The interface is available in English, German, French, Spanish, Italian, Dutch, Polish and European Portuguese. The language is auto-detected from the browser on first load and can be switched at any time via the 🌐 selector in the sidebar.
 
 ![Login](docs/screenshots/login.svg)
 
@@ -577,3 +577,9 @@ To build locally:
 ```bash
 docker build -t docker-mailserver-webui:local .
 ```
+
+---
+
+## License
+
+[MIT](LICENSE)

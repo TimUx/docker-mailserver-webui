@@ -8,6 +8,8 @@
 - CI runs the WebUI services against real docker-mailserver v16, v17 and v18 containers.
 - Login limit: 5 failed logins per account and address within 5 minutes.
 - Warning at startup if `SECRET_KEY` or `ADMIN_PASSWORD` is a published default.
+- Interface in French, Spanish, Italian, Dutch, Polish and European Portuguese, in addition to English and German.
+- MIT license.
 
 ### Changed
 - `/rspamd-ui/` requires a WebUI session. Scripts that query Rspamd through this path must use the Rspamd controller directly.
