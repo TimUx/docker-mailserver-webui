@@ -102,13 +102,14 @@ try:
     check("delete the last alias", lambda: setup.del_alias(ALIAS, USER) is not None and setup.list_aliases() == [])
     check("delete account", lambda: setup.del_account(OTHER) is not None and set(accounts()) == {USER})
 
+    # Before the DKIM key: DMS notices a new key and reloads Rspamd, which kills it while it starts.
+    check("restart Rspamd", lambda: stack.restart("rspamd")["ok"])
     check("DKIM key", lambda: dkim.generate("example.test", "test").startswith("v=DKIM1"))
     check("DKIM key is not overwritten", key_exists_error)
 
     check("Redis / Valkey", lambda: until(lambda: stack._redis_info().get("product") == ("Valkey" if MAJOR >= 17 else "Redis")))
     check("ClamAV is off", lambda: stack._clamav_info()["status"] == "disabled")
     check("Rspamd counts as on", lambda: stack._rspamd_info()["status"] == "degraded")
-    check("restart Rspamd", lambda: stack.restart("rspamd")["ok"])
     check("restart Redis / Valkey", lambda: stack.restart("redis")["ok"])
     check("unreachable Redis / Valkey counts as on", lambda: docker("exec", NAME, "supervisorctl", "stop", "rspamd-valkey" if MAJOR >= 17 else "rspamd-redis").returncode == 0
           and stack._redis_info()["status"] == "degraded")
