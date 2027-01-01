@@ -4,6 +4,12 @@
 
 ### Added
 - The published image is also available for `linux/arm64`.
+- Login limit: 5 failed logins per account and address within 5 minutes.
+- Warning at startup if `SECRET_KEY` or `ADMIN_PASSWORD` is a published default.
+
+### Changed
+- `/rspamd-ui/` requires a WebUI session. Scripts that query Rspamd through this path must use the Rspamd controller directly.
+- If `SECRET_KEY` is empty or a published default, sessions are signed with a random key, so users have to log in again after a restart. Stored IMAPSync passwords are not affected.
 
 ## 1.0.1 - 2027-01-01
 

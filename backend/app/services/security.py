@@ -7,11 +7,30 @@ from cryptography.fernet import Fernet
 from jose import jwt
 from passlib.context import CryptContext
 
-from app.core.config import get_settings
+from app.core.config import PUBLIC_SECRET_KEYS, Settings, get_settings
 
 logger = logging.getLogger(__name__)
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
 settings = get_settings()
+
+
+def _jwt_key(current: Settings) -> str:
+    """Return the key that signs sessions; never one that is publicly known.
+
+    Only sessions use the random key. Stored IMAPSync passwords stay encrypted
+    with the configured one, otherwise they would be unreadable after a restart.
+    """
+    if current.secret_key and current.secret_key not in PUBLIC_SECRET_KEYS:
+        return current.secret_key
+    logger.critical(
+        "SECRET_KEY is empty or a published default. Sessions are signed with a random key "
+        "until the next restart. Set SECRET_KEY, e.g. to the output of 'openssl rand -hex 32'. "
+        "If ENCRYPTION_KEY is empty, stored IMAPSync passwords must be entered again afterwards."
+    )
+    return secrets.token_urlsafe(48)
+
+
+_JWT_KEY = _jwt_key(settings)
 
 
 def _get_fernet() -> Fernet:
@@ -39,11 +58,11 @@ def verify_password(password: str, hashed_password: str) -> bool:
 
 def create_access_token(subject: str) -> str:
     exp = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_minutes)
-    return jwt.encode({"sub": subject, "exp": exp}, settings.secret_key, algorithm=settings.jwt_algorithm)
+    return jwt.encode({"sub": subject, "exp": exp}, _JWT_KEY, algorithm=settings.jwt_algorithm)
 
 
 def decode_access_token(token: str) -> dict:
-    return jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
+    return jwt.decode(token, _JWT_KEY, algorithms=[settings.jwt_algorithm])
 
 
 def create_csrf_token() -> str:

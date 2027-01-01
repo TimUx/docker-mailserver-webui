@@ -59,6 +59,7 @@ export const de: Translations = {
     signing_in: 'Anmeldung läuft…',
     login_failed: 'E-Mail oder Passwort ist falsch.',
     network_error: 'Der Server ist nicht erreichbar. Bitte prüfen Sie Ihre Verbindung oder ob der Dienst läuft.',
+    too_many_attempts: 'Zu viele fehlgeschlagene Anmeldungen. Bitte einige Minuten warten und erneut versuchen.',
     server_error: 'Ein Serverfehler ist aufgetreten. Bitte erneut versuchen oder die Container-Logs prüfen.',
   },
   dashboard: {

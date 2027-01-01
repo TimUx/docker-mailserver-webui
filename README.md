@@ -148,8 +148,8 @@ cp .env.example .env
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `DATABASE_URL` | `sqlite:///./data/webui.db` | SQLite (default) or PostgreSQL connection string |
-| `SECRET_KEY` | — | **Required.** Long random string used for JWT signing |
-| `ENCRYPTION_KEY` | — | Fernet key for encrypting IMAPSync credentials at rest (auto-generated if blank) |
+| `SECRET_KEY` | — | **Required.** Long random string used for JWT signing. With an empty or published default value, sessions are signed with a random key and end at every restart |
+| `ENCRYPTION_KEY` | — | Fernet key for encrypting IMAPSync credentials at rest (derived from `SECRET_KEY` if blank; changing it makes stored passwords unreadable) |
 | `ADMIN_EMAIL` | `admin@example.com` | E-mail address of the initial admin account |
 | `ADMIN_PASSWORD` | `ChangeMe123!` | Password for the initial admin account — **change on first login** |
 | `DMS_CONTAINER_NAME` | `mail-server` | Name of the docker-mailserver container |
@@ -531,6 +531,8 @@ The WebUI is designed with a defence-in-depth approach:
 - **Input validation** — all request payloads are validated by Pydantic models before reaching business logic.
 - **Subprocess safety** — Docker CLI calls are constructed as argument lists with no shell interpolation, eliminating shell injection.
 - **Encrypted credentials** — IMAPSync source/destination passwords are encrypted at rest with Fernet using your `ENCRYPTION_KEY`.
+- **Login limit** — after 5 failed logins within 5 minutes, further attempts for that account from the same address are rejected until the window has passed. Behind a reverse proxy, all visitors share the proxy's address.
+- **Rspamd web interface** — `/rspamd-ui/` is only reachable with a WebUI session; Rspamd's own password still applies.
 
 ---
 
