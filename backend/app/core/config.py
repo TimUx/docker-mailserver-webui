@@ -1,12 +1,17 @@
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Published in this repository (code, docker-compose.yml, .env.example), so
+# anyone could forge a session signed with one of them.
+PUBLIC_SECRET_KEYS = ("change-me-super-secret", "change-me", "replace_with_long_random_secret")
+DEFAULT_ADMIN_PASSWORD = "ChangeMe123!"
+
 
 class Settings(BaseSettings):
     app_name: str = "DMS WebUI"
     api_v1_prefix: str = "/api"
     database_url: str = "sqlite:///./data/webui.db"
-    secret_key: str = "change-me-super-secret"
+    secret_key: str = PUBLIC_SECRET_KEYS[0]
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 60
     csrf_cookie_name: str = "dms_csrf"
@@ -39,7 +44,7 @@ class Settings(BaseSettings):
     scheduler_timezone: str = "UTC"
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
     admin_email: str = "admin@example.com"
-    admin_password: str = "ChangeMe123!"
+    admin_password: str = DEFAULT_ADMIN_PASSWORD
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

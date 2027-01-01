@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import csrf_protect, get_current_user
 from app.core.config import get_settings
+from app.core.rate_limit import client_ip, login_limiter
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.auth import AdminPasswordChange, AuthResponse, AuthUser, LoginRequest
@@ -13,10 +14,14 @@ settings = get_settings()
 
 
 @router.post("/login", response_model=AuthResponse)
-def login(payload: LoginRequest, response: Response, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == payload.email, User.is_active.is_(True)).first()
+    # Unknown accounts share one limit, so guessing them cannot lock out a real one.
+    limit_key = (client_ip(request), user.email if user else "")
+    login_limiter.acquire(limit_key)
     if not user or not verify_password(payload.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    login_limiter.reset(limit_key)
     token = create_access_token(user.email)
     csrf_token = create_csrf_token()
     response.set_cookie(settings.session_cookie_name, token, httponly=True, secure=settings.cookie_secure, samesite="strict")

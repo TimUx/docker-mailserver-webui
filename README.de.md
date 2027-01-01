@@ -148,8 +148,8 @@ cp .env.example .env
 | Variable | Standard | Beschreibung |
 |----------|---------|--------------|
 | `DATABASE_URL` | `sqlite:///./data/webui.db` | SQLite (Standard) oder PostgreSQL-Verbindungsstring |
-| `SECRET_KEY` | — | **Pflichtfeld.** Langer zufälliger String für die JWT-Signierung |
-| `ENCRYPTION_KEY` | — | Fernet-Schlüssel zur Verschlüsselung von IMAPSync-Zugangsdaten (wird bei Leerfeld automatisch generiert) |
+| `SECRET_KEY` | — | **Pflichtfeld.** Langer zufälliger String für die JWT-Signierung. Bei leerem oder veröffentlichtem Standardwert werden Sitzungen mit einem Zufallsschlüssel signiert und enden bei jedem Neustart |
+| `ENCRYPTION_KEY` | — | Fernet-Schlüssel zur Verschlüsselung von IMAPSync-Zugangsdaten (wird bei Leerfeld aus `SECRET_KEY` abgeleitet; eine Änderung macht gespeicherte Passwörter unlesbar) |
 | `ADMIN_EMAIL` | `admin@example.com` | E-Mail-Adresse des initialen Admin-Kontos |
 | `ADMIN_PASSWORD` | `ChangeMe123!` | Passwort des initialen Admin-Kontos — **beim ersten Login ändern** |
 | `DMS_CONTAINER_NAME` | `mail-server` | Name des docker-mailserver-Containers |
@@ -531,6 +531,8 @@ Der WebUI verfolgt einen Defense-in-Depth-Ansatz:
 - **Eingabevalidierung** — alle Request-Payloads werden von Pydantic-Modellen validiert, bevor sie die Business-Logik erreichen.
 - **Subprocess-Sicherheit** — Docker-CLI-Aufrufe werden als Argumentlisten ohne Shell-Interpolation konstruiert, was Shell-Injection ausschließt.
 - **Verschlüsselte Zugangsdaten** — IMAPSync-Quell-/Ziel-Passwörter werden mit Fernet unter Verwendung des `ENCRYPTION_KEY` verschlüsselt gespeichert.
+- **Login-Sperre** — nach 5 fehlgeschlagenen Anmeldungen innerhalb von 5 Minuten werden weitere Versuche für dieses Konto von derselben Adresse abgelehnt, bis das Zeitfenster abgelaufen ist. Hinter einem Reverse-Proxy teilen sich alle Besucher die Adresse des Proxys.
+- **Rspamd-Oberfläche** — `/rspamd-ui/` ist nur mit einer WebUI-Sitzung erreichbar; das Passwort von Rspamd gilt zusätzlich.
 
 ---
 

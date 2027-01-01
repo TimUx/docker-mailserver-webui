@@ -39,6 +39,8 @@ export function LoginPage() {
         } else if (err.response.status === 401) {
           // Wrong email or password.
           setError(t.login.login_failed);
+        } else if (err.response.status === 429) {
+          setError(t.login.too_many_attempts);
         } else {
           // Unexpected server-side error (5xx, etc.).
           setError(t.login.server_error);

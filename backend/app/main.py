@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 
 from app.api import auth, dkim, dms, dns_wizard, imapsync, integrations, mail_profile, monitoring, settings as settings_router_module
-from app.core.config import get_settings
+from app.core.config import DEFAULT_ADMIN_PASSWORD, get_settings
 from app.db.base import Base
 from app.db.session import SessionLocal, engine
 from app.models.user import User
@@ -78,6 +78,8 @@ async def lifespan(_: FastAPI):
         db.close()
     if not settings.cookie_secure:
         logger.warning("COOKIE_SECURE is False – session cookies are not Secure-flagged. Set COOKIE_SECURE=true when serving over HTTPS.")
+    if settings.admin_password == DEFAULT_ADMIN_PASSWORD:
+        logger.warning("ADMIN_PASSWORD is the published default. Set your own ADMIN_PASSWORD; it is applied at every start.")
     yield
     get_imapsync_service().stop()
 

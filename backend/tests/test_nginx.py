@@ -7,9 +7,11 @@ import re
 import shutil
 import socket
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
@@ -32,9 +34,28 @@ def test_forwarding_headers(header):
     assert re.search(rf"proxy_set_header {header} \S+;", RSPAMD)
 
 
-def _get(url):
+def test_rspamd_requires_a_session():
+    assert "auth_request /internal/session;" in RSPAMD
+    session = re.search(r"location = /internal/session \{(.*?)\n  \}", TEMPLATE, re.DOTALL).group(1)
+    assert "internal;" in session
+    assert "proxy_pass http://127.0.0.1:8000/api/auth/me;" in session
+
+
+class Backend(BaseHTTPRequestHandler):
+    """Stand-in for the WebUI backend: knows one session."""
+
+    def do_GET(self):
+        self.send_response(200 if self.headers.get("Cookie") == "dms_session=valid" else 401)
+        self.end_headers()
+
+    def log_message(self, *_):
+        pass
+
+
+def _get(url, cookie=""):
+    request = urllib.request.Request(url, headers={"Cookie": cookie} if cookie else {})
     try:
-        with urllib.request.urlopen(url, timeout=10) as response:
+        with urllib.request.urlopen(request, timeout=10) as response:
             return response.status
     except urllib.error.HTTPError as exc:
         return exc.code
@@ -45,9 +66,12 @@ def test_nginx_starts_with_unresolvable_host(tmp_path):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
+    backend = HTTPServer(("127.0.0.1", 0), Backend)
+    threading.Thread(target=backend.serve_forever, daemon=True).start()
     (tmp_path / "index.html").write_text("ok")
     server = (
         TEMPLATE.replace("${RSPAMD_WEB_HOST}", "does-not-exist.invalid:11334")
+        .replace("127.0.0.1:8000", f"127.0.0.1:{backend.server_port}")
         .replace("listen 80;", f"listen 127.0.0.1:{port};")
         .replace("/usr/share/nginx/html", str(tmp_path))
         .replace("resolver 127.0.0.11", "resolver 127.0.0.1:1")
@@ -69,8 +93,11 @@ def test_nginx_starts_with_unresolvable_host(tmp_path):
                     break
             except OSError:
                 time.sleep(0.1)
-        assert _get(f"http://127.0.0.1:{port}/rspamd-ui/") == 502
+        assert _get(f"http://127.0.0.1:{port}/rspamd-ui/") == 401
+        assert _get(f"http://127.0.0.1:{port}/rspamd-ui/", "dms_session=valid") == 502
+        assert _get(f"http://127.0.0.1:{port}/internal/session", "dms_session=valid") == 404
         assert _get(f"http://127.0.0.1:{port}/") == 200
     finally:
         process.terminate()
         process.wait(timeout=10)
+        backend.shutdown()
