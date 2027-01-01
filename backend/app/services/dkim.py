@@ -5,7 +5,7 @@ import shlex
 import subprocess
 from dataclasses import dataclass
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.services import dms
 from app.services.docker_cli import docker_exec, inspect_container
 
@@ -45,7 +45,7 @@ class _Layout:
     container: str
     directory: str
     key_path: str
-    internal_v17: bool
+    persistent: bool  # inside DMS, in its config volume
 
 
 def _layout(domain: str, selector: str) -> _Layout:
@@ -54,7 +54,10 @@ def _layout(domain: str, selector: str) -> _Layout:
     dms_info = inspect_container(settings.dms_container_name).info
     if dms.is_internal(container, service_info, dms_info):
         version = dms.version_of(dms_info or service_info)
-        if version is not None and version.major >= 17:
+        # Before v17 a custom RSPAMD_DKIM_PATH still counts. The default one does
+        # not exist inside DMS, and a key there would be lost with the container.
+        default_path = settings.rspamd_dkim_path == Settings.model_fields["rspamd_dkim_path"].default
+        if version is None or version.major >= 17 or default_path:
             directory = f"{settings.dms_config_mount_path.rstrip('/')}/rspamd/dkim"
             return _Layout(
                 settings.dms_container_name, directory, f"{directory}/{domain}-{selector}.private", True
@@ -78,6 +81,10 @@ class DkimService:
         result = docker_exec(layout.container, args, timeout=30)
         if not result.ok:
             raise DkimError(f"{args[0]} failed: {result.output}")
+        # rspamadm exits with 0 and prints the DNS record even if it could not store the key.
+        unsaved = re.search(r"cannot save privkey.*", result.stdout + "\n" + result.stderr)
+        if unsaved:
+            raise DkimError(f"{args[0]} failed: {unsaved.group(0)}")
         return result.stdout.strip() or result.stderr.strip()
 
     @staticmethod
@@ -116,13 +123,13 @@ class DkimService:
 
         The private key is written inside the rspamd container to
         ``{rspamd_dkim_path}/{domain}.{selector}.key``, or, if rspamd runs inside
-        DMS >= 17, to ``/tmp/docker-mailserver/rspamd/dkim/{domain}-{selector}.private``.
+        DMS, to ``/tmp/docker-mailserver/rspamd/dkim/{domain}-{selector}.private``.
         An existing key is never overwritten.
         """
         domain, selector = validate_names(domain, selector)
         layout = _layout(domain, selector)
         self._ensure_absent(layout)
-        if layout.internal_v17:
+        if layout.persistent:
             return self._generate_internal(layout, domain, selector, bits)
         output = self._exec(layout, self._keygen_args(domain, selector, layout.key_path, bits))
         return self._parse_dns_record(output)
@@ -153,7 +160,7 @@ class DkimService:
         domain, selector = validate_names(domain, selector)
         layout = _layout(domain, selector)
         commands = [self._keygen_args(domain, selector, layout.key_path, bits)]
-        if layout.internal_v17:
+        if layout.persistent:
             commands = [
                 ["test", "!", "-e", layout.key_path],
                 ["mkdir", "-p", layout.directory],

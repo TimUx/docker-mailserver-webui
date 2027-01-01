@@ -283,6 +283,7 @@ export const fr: Translations = {
     email_tab: '📧 Paramètres de messagerie',
     password_tab: '🔐 Changer le mot de passe',
     app_desc: 'Au premier démarrage, les valeurs ci-dessous sont reprises des variables d’environnement. Les modifications faites ici sont enregistrées dans la base de données et prennent effet immédiatement (noms de conteneurs et chemins à la requête suivante).',
+    env_outdated: 'Votre version de docker-mailserver ignore ces variables du fichier. Supprimez-les ou utilisez leur remplaçante :',
     email_desc: (path) => `Ces paramètres sont écrits dans ${path} sur l’hôte. Les modifications ne prennent effet qu’après un redémarrage du conteneur DMS. Vérifiez que le fichier est monté dans ce conteneur (voir mailserver_env_path dans les paramètres de l’application).`,
     save_settings: '💾 Enregistrer les paramètres',
     settings_saved: '✔ Paramètres enregistrés',

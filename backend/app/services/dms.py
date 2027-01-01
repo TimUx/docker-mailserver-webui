@@ -70,12 +70,17 @@ def _enabled(value: str) -> bool:
     return value.strip().strip("\"'").lower() in _TRUTHY
 
 
+def _rspamd_default(version: DmsVersion | None) -> str:
+    """Rspamd, and Valkey along with it, is on by default since DMS v18."""
+    return "1" if version is not None and version.major >= 18 else "0"
+
+
 def clamav_enabled(info: ContainerInfo) -> bool:
     return _enabled(info.env.get("ENABLE_CLAMAV", "0"))
 
 
 def rspamd_enabled(info: ContainerInfo) -> bool:
-    return _enabled(info.env.get("ENABLE_RSPAMD", "0"))
+    return _enabled(info.env.get("ENABLE_RSPAMD", "").strip() or _rspamd_default(version_of(info)))
 
 
 def valkey_enabled(info: ContainerInfo) -> bool:
@@ -90,4 +95,4 @@ def valkey_enabled(info: ContainerInfo) -> bool:
     for name in (*names, "ENABLE_RSPAMD"):
         if info.env.get(name, "").strip():
             return _enabled(info.env[name])
-    return False
+    return _enabled(_rspamd_default(version))

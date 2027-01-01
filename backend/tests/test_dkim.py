@@ -30,11 +30,19 @@ def test_separate_is_unchanged(separate):
     ]]
 
 
-def test_internal_v16_keeps_the_configured_path(internal):
+def test_internal_v16_keeps_a_configured_path(internal, cfg):
     docker = internal("v16.0.1")
+    cfg(rspamd_dkim_path="/tmp/docker-mailserver/my-keys")
     docker.programs["rspamadm"] = KEYGEN
     service.generate("example.com")
-    assert "/var/lib/rspamd/dkim/example.com.dkim.key" in docker.executed()[0]
+    assert "/tmp/docker-mailserver/my-keys/example.com.dkim.key" in docker.executed()[0]
+
+
+@pytest.mark.parametrize("release", ["v16.0.1", "v18.1.3", "edge"])
+def test_internal_key_is_stored_in_the_config_volume(internal, release):
+    docker = v17(internal(release))
+    assert service.generate("example.com") == RECORD
+    assert f"ln -T {TMP}/key {KEY}" in docker.executed()
 
 
 def test_internal_v17(internal):
@@ -132,3 +140,10 @@ def test_wizard_shows_the_hint_and_omits_it_for_invalid_domains(internal):
     result = dns_wizard.dns_wizard("a;b", db=Db(), _=None)
     assert result["dkim_command"] == ""
     assert not any(re.search("docker exec", r["value"]) for r in result["records"])
+
+
+def test_key_that_could_not_be_stored_is_an_error(separate):
+    """rspamadm exits with 0 and prints a DNS record in this case."""
+    separate.programs["rspamadm"] = (0, KEYGEN[1], "cannot save privkey to file: /x, No such file or directory")
+    with pytest.raises(DkimError, match="cannot save privkey"):
+        service.generate("example.com")

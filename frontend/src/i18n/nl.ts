@@ -283,6 +283,7 @@ export const nl: Translations = {
     email_tab: '📧 E-mailinstellingen',
     password_tab: '🔐 Wachtwoord wijzigen',
     app_desc: 'Bij de eerste start worden onderstaande waarden overgenomen uit omgevingsvariabelen. Wijzigingen hier worden in de database opgeslagen en zijn direct van kracht (containernamen en paden vanaf het volgende verzoek).',
+    env_outdated: 'Uw versie van docker-mailserver negeert deze variabelen in het bestand. Verwijder ze of gebruik de vervanging:',
     email_desc: (path) => `Deze instellingen worden naar ${path} op de host geschreven. Wijzigingen worden pas van kracht na een herstart van de DMS-container. Zorg dat het bestand in deze container is gekoppeld (zie mailserver_env_path in de toepassingsinstellingen).`,
     save_settings: '💾 Instellingen opslaan',
     settings_saved: '✔ Instellingen opgeslagen',

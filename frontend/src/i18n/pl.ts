@@ -289,6 +289,7 @@ export const pl: Translations = {
     email_tab: '📧 Ustawienia poczty',
     password_tab: '🔐 Zmień hasło',
     app_desc: 'Przy pierwszym uruchomieniu poniższe wartości są pobierane ze zmiennych środowiskowych. Zmiany wprowadzone tutaj są zapisywane w bazie danych i działają od razu (nazwy kontenerów i ścieżki od następnego żądania).',
+    env_outdated: 'Używana wersja docker-mailserver ignoruje te zmienne w pliku. Usuń je lub użyj zamiennika:',
     email_desc: (path) => `Te ustawienia są zapisywane w ${path} na hoście. Zmiany zaczną obowiązywać po ponownym uruchomieniu kontenera DMS. Upewnij się, że plik jest zamontowany w tym kontenerze (zob. mailserver_env_path w ustawieniach aplikacji).`,
     save_settings: '💾 Zapisz ustawienia',
     settings_saved: '✔ Ustawienia zapisane',

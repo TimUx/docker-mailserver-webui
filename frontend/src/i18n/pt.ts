@@ -283,6 +283,7 @@ export const pt: Translations = {
     email_tab: '📧 Definições de e-mail',
     password_tab: '🔐 Alterar palavra-passe',
     app_desc: 'No primeiro arranque, os valores abaixo são obtidos das variáveis de ambiente. As alterações feitas aqui são guardadas na base de dados e têm efeito imediato (nomes de contentores e caminhos no pedido seguinte).',
+    env_outdated: 'A sua versão do docker-mailserver ignora estas variáveis do ficheiro. Remova-as ou use a substituta:',
     email_desc: (path) => `Estas definições são escritas em ${path} no anfitrião. As alterações só têm efeito após reiniciar o contentor do DMS. Certifique-se de que o ficheiro está montado neste contentor (ver mailserver_env_path nas definições da aplicação).`,
     save_settings: '💾 Guardar definições',
     settings_saved: '✔ Definições guardadas',

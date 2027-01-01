@@ -54,6 +54,7 @@ export function SettingsPage() {
   // DMS env state
   const [dmsEnvSchema, setDmsEnvSchema] = useState<DmsEnvField[]>([]);
   const [dmsEnvValues, setDmsEnvValues] = useState<Record<string, string>>({});
+  const [dmsEnvOutdated, setDmsEnvOutdated] = useState<{ key: string; use: string }[]>([]);
   const [dmsEnvPath, setDmsEnvPath] = useState('');
   const [dmsEnvSaveState, setDmsEnvSaveState] = useState<SaveState>('idle');
   const [dmsEnvError, setDmsEnvError] = useState('');
@@ -64,6 +65,7 @@ export function SettingsPage() {
       .then((r) => {
         setDmsEnvSchema(r.data.schema ?? []);
         setDmsEnvValues(r.data.values ?? {});
+        setDmsEnvOutdated(r.data.outdated ?? []);
         setDmsEnvPath(r.data.path ?? '');
         setDmsEnvError('');
       })
@@ -198,6 +200,17 @@ export function SettingsPage() {
           <p style={{ fontSize: '.9rem', opacity: .8 }}>{t.settings.email_desc(dmsEnvPath || 'mailserver.env')}</p>
           {dmsEnvError && (
             <p style={{ color: 'var(--color-warn, #f59e0b)', fontSize: '.9rem' }}>⚠ {dmsEnvError}</p>
+          )}
+
+          {dmsEnvOutdated.length > 0 && (
+            <div style={{ color: 'var(--color-warn, #f59e0b)', fontSize: '.9rem' }}>
+              ⚠ {t.settings.env_outdated}
+              <ul>
+                {dmsEnvOutdated.map(({ key, use }) => (
+                  <li key={key}><code>{key}</code>{use && <> → <code>{use}</code></>}</li>
+                ))}
+              </ul>
+            </div>
           )}
 
           {Object.entries(dmsGroups).map(([group, fields]) => (

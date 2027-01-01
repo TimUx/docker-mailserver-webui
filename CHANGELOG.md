@@ -4,6 +4,8 @@
 
 ### Added
 - The published image is also available for `linux/arm64`.
+- Support for docker-mailserver v18: Rspamd and Valkey count as on by default, the email settings show the defaults and new variables of the running version and warn about variables it ignores.
+- CI runs the WebUI services against real docker-mailserver v16, v17 and v18 containers.
 - Login limit: 5 failed logins per account and address within 5 minutes.
 - Warning at startup if `SECRET_KEY` or `ADMIN_PASSWORD` is a published default.
 - Interface in French, Spanish, Italian, Dutch, Polish and European Portuguese, in addition to English and German.
@@ -12,6 +14,13 @@
 ### Changed
 - `/rspamd-ui/` requires a WebUI session. Scripts that query Rspamd through this path must use the Rspamd controller directly.
 - If `SECRET_KEY` is empty or a published default, sessions are signed with a random key, so users have to log in again after a restart. Stored IMAPSync passwords are not affected.
+
+### Fixed
+- The mail queue was always shown as empty.
+- The alias page reported an error when there was no alias, e.g. after deleting the last one.
+- With Rspamd inside docker-mailserver v16, a DKIM key was reported as created but not stored. It is now written to the config volume, and a key that cannot be stored is an error.
+- Redis inside docker-mailserver v16 could not be restarted.
+- The email settings showed Amavis as off by default for docker-mailserver before v18.
 
 ## 1.0.1 - 2027-01-01
 

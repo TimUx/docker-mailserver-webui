@@ -283,6 +283,7 @@ export const en: Translations = {
     email_tab: '📧 Email Settings',
     password_tab: '🔐 Change Password',
     app_desc: 'On first start the values below are seeded from environment variables. Changes made here are persisted in the database and take effect immediately (container names and paths apply on next request).',
+    env_outdated: 'Your docker-mailserver version ignores these variables in the file. Remove them or use the replacement:',
     email_desc: (path) => `These settings are written to ${path} on the host. A DMS container restart is required for changes to take effect. Make sure the file is mounted into this container (see mailserver_env_path in Application Settings).`,
     save_settings: '💾 Save Settings',
     settings_saved: '✔ Settings saved',
