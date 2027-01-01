@@ -36,6 +36,8 @@
 
 Docker Mailserver WebUI ist eine selbst gehostete Administrationsoberfläche für [Docker Mailserver](https://github.com/docker-mailserver/docker-mailserver). Sie kapselt das offizielle `setup`-CLI in einer übersichtlichen Browser-UI und bietet erstklassige Unterstützung für IMAPSync-Job-Orchestrierung, DNS-Record-Generierung, Mail-Client-Profilbereitstellung und Echtzeit-Observability des gesamten Mail-Stacks.
 
+**Unterstützt werden docker-mailserver v16, v17 und v18.** Die WebUI erkennt die Version und ob Rspamd, Redis/Valkey und ClamAV im Mailserver-Container oder in eigenen Containern laufen. Die CI prüft jede Änderung gegen echte Container aller drei Versionen.
+
 Die Oberfläche ist vollständig zweisprachig (🇬🇧 Englisch / 🇩🇪 Deutsch). Die Sprache wird beim ersten Aufruf automatisch aus dem Browser ermittelt und kann jederzeit über den 🌐-Selektor in der Seitenleiste gewechselt werden.
 
 ![Login](docs/screenshots/login.svg)
