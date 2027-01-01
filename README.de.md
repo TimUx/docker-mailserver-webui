@@ -550,7 +550,7 @@ Diese Richtlinien bei der Bereitstellung des WebUI in einer Produktionsumgebung 
 
 ## Build & Veröffentlichung
 
-Ein GitHub-Actions-Workflow steht unter `.github/workflows/publish-ghcr.yml` zur Verfügung, um ein Multi-Arch-Image zu bauen und es in die GitHub Container Registry zu pushen.
+Ein GitHub-Actions-Workflow steht unter `.github/workflows/publish-ghcr.yml` zur Verfügung, um ein Multi-Arch-Image (`linux/amd64`, `linux/arm64`) zu bauen und es in die GitHub Container Registry zu pushen.
 
 **Auslösen:**  
 Im Repository unter **Actions → Publish Docker image to GHCR → Run workflow** gehen.

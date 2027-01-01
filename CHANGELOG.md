@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- The published image is also available for `linux/arm64`.
+
 ## 1.0.1 - 2027-01-01
 
 ### Added

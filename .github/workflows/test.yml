@@ -57,8 +57,16 @@ jobs:
         run: npm run build
 
   docker-build:
-    name: Docker image build
-    runs-on: ubuntu-latest
+    name: Docker image build (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
