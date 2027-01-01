@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { api, csrfHeaders } from '../api/client';
 import { useAuth } from '../contexts/auth';
-import { useTranslation, type Locale } from '../i18n';
+import { useTranslation, type Locale, LANGUAGES } from '../i18n';
 
 type Theme = 'dark' | 'light';
 
@@ -72,8 +72,9 @@ export function AppLayout() {
           onChange={(e) => setLocale(e.target.value as Locale)}
           aria-label={t.sidebar.language}
         >
-          <option value="en">🌐 EN</option>
-          <option value="de">🌐 DE</option>
+          {Object.entries(LANGUAGES).map(([code, name]) => (
+            <option key={code} value={code}>🌐 {name}</option>
+          ))}
         </select>
         {links.map(([to, icon, label]) => (
           <Link key={to} to={to} className={location.pathname === to ? 'active' : ''}>
