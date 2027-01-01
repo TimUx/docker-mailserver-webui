@@ -226,7 +226,7 @@ class StackIntegrationService:
         if service in _SUPERVISOR_PROGRAMS:
             ctx = _service_context(container)
             if ctx.internal:
-                return self._restart_program(service)
+                return self._restart_program(service, ctx.major)
             # Without both IDs we cannot rule out that this is the DMS container
             # under another name, unless the DMS container does not exist at all.
             if ctx.inspected.info is None:
@@ -239,9 +239,11 @@ class StackIntegrationService:
         return {"ok": ok, "message": out, "service": service}
 
     @staticmethod
-    def _restart_program(service: str) -> dict:
+    def _restart_program(service: str, major: int | None) -> dict:
         """Restart one supervisord program inside DMS. Never restarts the container itself."""
         program = _SUPERVISOR_PROGRAMS[service]
+        if service == "redis" and major is not None and major < 17:
+            program = "rspamd-redis"
         container = settings.dms_container_name
 
         def failed(message: str) -> dict:
@@ -303,7 +305,7 @@ class StackIntegrationService:
         for line in lines:
             # Queue ID line: starts with alphanumeric (not whitespace, not a separator)
             if line and line[0] not in (' ', '\t', '-', '\\') and not line.startswith("Mail"):
-                m = re.match(r'^(\S+)\s+(\d+)\s+(\S+\s+\S+\s+\S+\s+\S+\s+\S+)\s+(.+)$', line)
+                m = re.match(r'^(\S+)\s+(\d+)\s+(\S+\s+\S+\s+\d+\s+\S+)\s+(.+)$', line)
                 if m:
                     count += 1
                     entries.append({

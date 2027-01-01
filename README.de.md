@@ -109,7 +109,7 @@ Falls `mailserver.env` an einem nicht standardmäßigen Pfad liegt (und in den W
 MAILSERVER_ENV_PATH=/config/mailserver.env
 ```
 
-### docker-mailserver v17 (Dienste im Mailserver-Container)
+### Dienste im Mailserver-Container (docker-mailserver v16 bis v18)
 
 Laufen Rspamd, Valkey und ClamAV im Mailserver-Container statt in eigenen Containern, verweisen alle Namen auf ihn:
 
@@ -129,9 +129,9 @@ Die WebUI erkennt diesen Aufbau (gleiche Container-ID, sonst gleicher Name) und 
 | Status Redis / Valkey | `redis-cli`, sonst `valkey-cli` | ab v17: `valkey-cli`; älter: `redis-cli`; unbekannt: das vorhandene |
 | Status ClamAV | `clamdscan --version` | clamd muss auf `PING` antworten (ab v17 über den Socket, davor zuerst `clamdscan`) |
 | Neustart eines Dienstes | `docker restart <container>` | `supervisorctl restart <programm>`; der Container wird nie neu gestartet |
-| Neue DKIM-Schlüssel | `${RSPAMD_DKIM_PATH}/<domain>.<selector>.key` | ab v17: `/tmp/docker-mailserver/rspamd/dkim/<domain>-<selector>.private` |
+| Neue DKIM-Schlüssel | `${RSPAMD_DKIM_PATH}/<domain>.<selector>.key` | `/tmp/docker-mailserver/rspamd/dkim/<domain>-<selector>.private` (v16 mit eigenem `RSPAMD_DKIM_PATH`: wie links) |
 
-Ein in DMS abgeschalteter Dienst (`ENABLE_CLAMAV`, `ENABLE_RSPAMD`, `ENABLE_RSPAMD_VALKEY`) wird als *deaktiviert* angezeigt. Vorhandene DKIM-Schlüssel werden nie überschrieben; zum Wechsel einen neuen Selector verwenden.
+Ein in DMS abgeschalteter Dienst (`ENABLE_CLAMAV`, `ENABLE_RSPAMD`, `ENABLE_RSPAMD_VALKEY`) wird als *deaktiviert* angezeigt. Seit v18 sind Rspamd und Valkey standardmäßig an; die E-Mail-Einstellungen zeigen die Standardwerte der laufenden Version und nennen Variablen, die sie nicht mehr unterstützt. Vorhandene DKIM-Schlüssel werden nie überschrieben; zum Wechsel einen neuen Selector verwenden.
 
 > **Bei der Umstellung:** Unter **Einstellungen** gespeicherte Namen überschreiben die Umgebungsvariablen und müssen dort ebenfalls geändert werden. Fehlt der Container zu einem gespeicherten Namen, wird beim Start eine Warnung geloggt. Ausnahme ist `RSPAMD_WEB_HOST`: nginx liest den Wert immer aus der Umgebung.
 
@@ -160,7 +160,7 @@ cp .env.example .env
 | `RSPAMD_CONTROLLER_URL` | `http://mail-rspamd:11334/stat` | Vollständige URL des Rspamd-Controller-Statistik-Endpunkts |
 | `RSPAMD_CONTROLLER_PASSWORD` | — | Optionales Passwort für den Rspamd-Controller |
 | `RSPAMD_WEB_HOST` | `mail-rspamd:11334` | Rspamd-Web-Host für den Dashboard-Link |
-| `RSPAMD_DKIM_PATH` | `/var/lib/rspamd/dkim` | DKIM-Verzeichnis im getrennten Rspamd-Container (bei internem Rspamd ab DMS v17 ohne Wirkung) |
+| `RSPAMD_DKIM_PATH` | `/var/lib/rspamd/dkim` | DKIM-Verzeichnis im getrennten Rspamd-Container (bei Rspamd in DMS nur wirksam, wenn geändert und DMS v16 läuft) |
 | `STACK_BASE_PATH` | `/srv/apps/mailserver` | Absoluter Pfad zum Mail-Stack-Verzeichnis auf dem Host |
 | `MAILSERVER_ENV_PATH` | `${STACK_BASE_PATH}/mailserver.env` | Pfad zu `mailserver.env` (muss in den WebUI-Container eingebunden sein) |
 

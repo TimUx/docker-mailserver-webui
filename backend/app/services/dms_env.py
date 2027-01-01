@@ -2,6 +2,8 @@
 import os
 import re
 
+from app.services.dms import DmsVersion
+
 # Regex that matches a valid KEY=value line (ignores comments and blanks)
 _LINE_RE = re.compile(r'^([A-Za-z_][A-Za-z0-9_]*)=(.*)$')
 
@@ -20,7 +22,10 @@ DMS_ENV_SETTINGS: list[dict] = [
     # ── Services ─────────────────────────────────────────────────────────────
     {"key": "ENABLE_RSPAMD",       "type": "bool",   "default": "0",           "group": "Services",  "label": "Enable Rspamd"},
     {"key": "ENABLE_CLAMAV",       "type": "bool",   "default": "0",           "group": "Services",  "label": "Enable ClamAV"},
-    {"key": "ENABLE_AMAVIS",       "type": "bool",   "default": "0",           "group": "Services",  "label": "Enable Amavis"},
+    {"key": "ENABLE_AMAVIS",       "type": "bool",   "default": "1",           "group": "Services",  "label": "Enable Amavis"},
+    {"key": "ENABLE_OPENDKIM",     "type": "bool",   "default": "1",           "group": "Services",  "label": "Enable OpenDKIM"},
+    {"key": "ENABLE_OPENDMARC",    "type": "bool",   "default": "1",           "group": "Services",  "label": "Enable OpenDMARC"},
+    {"key": "ENABLE_POLICYD_SPF",  "type": "bool",   "default": "1",           "group": "Services",  "label": "Enable policyd-spf"},
     {"key": "ENABLE_QUOTAS",       "type": "bool",   "default": "1",           "group": "Services",  "label": "Enable Quotas"},
     {"key": "ENABLE_IMAP",         "type": "bool",   "default": "1",           "group": "Services",  "label": "Enable IMAP"},
     {"key": "ENABLE_POP3",         "type": "bool",   "default": "0",           "group": "Services",  "label": "Enable POP3"},
@@ -33,8 +38,47 @@ DMS_ENV_SETTINGS: list[dict] = [
     {"key": "ONE_DIR",             "type": "bool",   "default": "1",           "group": "System",    "label": "One Directory Layout"},
 ]
 
+# Settings that only exist since DMS v18
+_V18_SETTINGS: list[dict] = [
+    {"key": "DMS_TLS_LEVEL",       "type": "select", "default": "modern",      "group": "Security",  "label": "TLS Level",
+     "options": ["modern", "intermediate", "hyper-modern"]},
+    {"key": "RSPAMD_DMARC_REPORTS", "type": "bool",  "default": "0",           "group": "Services",  "label": "Send DMARC Reports (Rspamd)"},
+    {"key": "ENABLE_SHARED_MAILBOXES", "type": "bool", "default": "0",         "group": "Services",  "label": "Enable Shared Mailboxes"},
+    {"key": "DMS_TRUSTED_NETWORKS", "type": "text",  "default": "none",        "group": "Network",   "label": "Trusted Networks"},
+]
+
+# v18 replaced the legacy anti-spam services by Rspamd. DMS_ENV_SETTINGS has the older defaults.
+_V18_DEFAULTS = {
+    "ENABLE_RSPAMD": "1",
+    "ENABLE_AMAVIS": "0",
+    "ENABLE_OPENDKIM": "0",
+    "ENABLE_OPENDMARC": "0",
+    "ENABLE_POLICYD_SPF": "0",
+}
+
+# Variables DMS v18 ignores -> what to use instead ("" = nothing)
+_V18_REMOVED = {"PERMIT_DOCKER": "DMS_TRUSTED_NETWORKS", "TLS_LEVEL": "DMS_TLS_LEVEL", "NETWORK_INTERFACE": ""}
+
 # Set of all known keys for validation
-_KNOWN_KEYS: set[str] = {s["key"] for s in DMS_ENV_SETTINGS}
+_KNOWN_KEYS: set[str] = {s["key"] for s in DMS_ENV_SETTINGS + _V18_SETTINGS}
+
+
+def _is_v18(version: DmsVersion | None) -> bool:
+    return version is not None and version.major >= 18
+
+
+def settings_for(version: DmsVersion | None) -> list[dict]:
+    """Settings and defaults of this DMS version; an unknown version gets those before v18."""
+    if not _is_v18(version):
+        return DMS_ENV_SETTINGS
+    return [{**s, "default": _V18_DEFAULTS.get(s["key"], s["default"])} for s in DMS_ENV_SETTINGS + _V18_SETTINGS]
+
+
+def outdated(values: dict[str, str], version: DmsVersion | None) -> list[dict]:
+    """Variables that are set although this DMS version ignores them."""
+    if not _is_v18(version):
+        return []
+    return [{"key": k, "use": use} for k, use in _V18_REMOVED.items() if values.get(k, "").strip("\"' ")]
 
 
 def read_mailserver_env(path: str) -> dict[str, str]:

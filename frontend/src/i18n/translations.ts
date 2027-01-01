@@ -280,6 +280,7 @@ export type Translations = {
     email_tab: string;
     password_tab: string;
     app_desc: string;
+    env_outdated: string;
     email_desc: (path: string) => string;
     save_settings: string;
     settings_saved: string;

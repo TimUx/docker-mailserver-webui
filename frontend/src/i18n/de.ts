@@ -282,6 +282,7 @@ export const de: Translations = {
     email_tab: '📧 E-Mail-Einstellungen',
     password_tab: '🔐 Passwort ändern',
     app_desc: 'Beim ersten Start werden die folgenden Werte aus Umgebungsvariablen übernommen. Hier vorgenommene Änderungen werden in der Datenbank gespeichert und treten sofort in Kraft (Container-Namen und Pfade gelten ab der nächsten Anfrage).',
+    env_outdated: 'Diese Variablen in der Datei ignoriert Ihre docker-mailserver-Version. Bitte entfernen oder den Ersatz verwenden:',
     email_desc: (path) => `Diese Einstellungen werden in ${path} auf dem Host geschrieben. Ein Neustart des DMS-Containers ist erforderlich, damit Änderungen wirksam werden. Stellen Sie sicher, dass die Datei in diesen Container eingebunden ist (siehe mailserver_env_path in den Anwendungseinstellungen).`,
     save_settings: '💾 Einstellungen speichern',
     settings_saved: '✔ Einstellungen gespeichert',

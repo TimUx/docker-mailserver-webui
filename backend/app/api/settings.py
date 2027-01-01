@@ -7,7 +7,8 @@ from app.api.deps import csrf_protect, get_current_user
 from app.core.config import get_settings
 from app.db.session import get_db
 from app.schemas.settings import DmsEnvUpdate, SettingsUpdate
-from app.services.dms_env import DMS_ENV_SETTINGS, read_mailserver_env, write_mailserver_env
+from app.services.dms import detect_version
+from app.services.dms_env import outdated, read_mailserver_env, settings_for, write_mailserver_env
 from app.services.settings import apply_settings_to_db, read_all_settings
 
 router = APIRouter(prefix="/settings", tags=["settings"])
@@ -34,7 +35,13 @@ def get_dms_env(_=Depends(get_current_user)):
     """Return current mailserver.env values and the settings schema."""
     cfg = get_settings()
     values = read_mailserver_env(cfg.mailserver_env_path)
-    return {"values": values, "schema": DMS_ENV_SETTINGS, "path": cfg.mailserver_env_path}
+    version = detect_version()
+    return {
+        "values": values,
+        "schema": settings_for(version),
+        "path": cfg.mailserver_env_path,
+        "outdated": outdated(values, version),
+    }
 
 
 @router.put("/dms-env", dependencies=[Depends(csrf_protect)])

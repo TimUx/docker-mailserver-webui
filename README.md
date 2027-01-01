@@ -36,6 +36,8 @@
 
 Docker Mailserver WebUI is a self-hosted administration interface for [Docker Mailserver](https://github.com/docker-mailserver/docker-mailserver). It wraps the official `setup` CLI with a clean browser UI and adds first-class support for IMAPSync job orchestration, DNS record generation, mail client profile delivery, and real-time observability of the entire mail stack.
 
+**docker-mailserver v16, v17 and v18 are supported.** The WebUI detects the version and whether Rspamd, Redis/Valkey and ClamAV run inside the mailserver container or in their own. CI checks every change against real containers of all three versions.
+
 The interface is fully bilingual (🇬🇧 English / 🇩🇪 German). The language is auto-detected from the browser on first load and can be switched at any time via the 🌐 selector in the sidebar.
 
 ![Login](docs/screenshots/login.svg)
@@ -109,7 +111,7 @@ If `mailserver.env` lives at a non-default path (and is bind-mounted into the We
 MAILSERVER_ENV_PATH=/config/mailserver.env
 ```
 
-### docker-mailserver v17 (services inside the mailserver container)
+### Services inside the mailserver container (docker-mailserver v16 to v18)
 
 If Rspamd, Valkey and ClamAV run inside the mailserver container instead of their own containers, point all names at it:
 
@@ -129,9 +131,9 @@ The WebUI detects this layout (same container ID, or same name) and the DMS vers
 | Redis / Valkey status | `redis-cli`, else `valkey-cli` | v17+: `valkey-cli`; older: `redis-cli`; unknown: whichever exists |
 | ClamAV status | `clamdscan --version` | clamd must answer `PING` (socket on v17+, `clamdscan` first on older versions) |
 | Restart of a service | `docker restart <container>` | `supervisorctl restart <program>`; the container is never restarted |
-| New DKIM keys | `${RSPAMD_DKIM_PATH}/<domain>.<selector>.key` | v17+: `/tmp/docker-mailserver/rspamd/dkim/<domain>-<selector>.private` |
+| New DKIM keys | `${RSPAMD_DKIM_PATH}/<domain>.<selector>.key` | `/tmp/docker-mailserver/rspamd/dkim/<domain>-<selector>.private` (v16 with a custom `RSPAMD_DKIM_PATH`: as on the left) |
 
-Inside DMS, a service that is switched off (`ENABLE_CLAMAV`, `ENABLE_RSPAMD`, `ENABLE_RSPAMD_VALKEY`) is shown as *disabled*. Existing DKIM keys are never overwritten; use a new selector to rotate a key.
+Inside DMS, a service that is switched off (`ENABLE_CLAMAV`, `ENABLE_RSPAMD`, `ENABLE_RSPAMD_VALKEY`) is shown as *disabled*. Since v18, Rspamd and Valkey are on by default; the email settings show the defaults of your version and list variables it no longer supports. Existing DKIM keys are never overwritten; use a new selector to rotate a key.
 
 > **When migrating:** names saved under **Settings → Application Settings** override the environment variables. Update them there as well. A saved name without a matching container is logged as a warning at startup. `RSPAMD_WEB_HOST` is the exception: nginx always reads it from the environment.
 
@@ -160,7 +162,7 @@ cp .env.example .env
 | `RSPAMD_CONTROLLER_URL` | `http://mail-rspamd:11334/stat` | Full URL of the Rspamd controller statistics endpoint |
 | `RSPAMD_CONTROLLER_PASSWORD` | — | Optional password for the Rspamd controller |
 | `RSPAMD_WEB_HOST` | `mail-rspamd:11334` | Rspamd web host used for the dashboard link |
-| `RSPAMD_DKIM_PATH` | `/var/lib/rspamd/dkim` | DKIM key directory in a separate Rspamd container (not used with DMS v17 internal Rspamd) |
+| `RSPAMD_DKIM_PATH` | `/var/lib/rspamd/dkim` | DKIM key directory in a separate Rspamd container (with Rspamd inside DMS, only used if changed and DMS is v16) |
 | `STACK_BASE_PATH` | `/srv/apps/mailserver` | Absolute path to your mail stack directory on the host |
 | `MAILSERVER_ENV_PATH` | `${STACK_BASE_PATH}/mailserver.env` | Path to `mailserver.env` (must be bind-mounted into the WebUI container) |
 
