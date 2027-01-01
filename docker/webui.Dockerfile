@@ -1,4 +1,5 @@
-FROM node:20-alpine AS frontend-build
+# The frontend build is platform independent, so it never runs under emulation
+FROM --platform=$BUILDPLATFORM node:20-alpine AS frontend-build
 WORKDIR /frontend
 COPY frontend/package.json frontend/tsconfig.json frontend/vite.config.ts frontend/index.html ./
 COPY frontend/src ./src

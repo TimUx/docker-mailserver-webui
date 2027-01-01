@@ -550,7 +550,7 @@ Follow these guidelines when deploying the WebUI in a production environment:
 
 ## Build & Publish
 
-A GitHub Actions workflow is provided at `.github/workflows/publish-ghcr.yml` to build a multi-arch image and push it to the GitHub Container Registry.
+A GitHub Actions workflow is provided at `.github/workflows/publish-ghcr.yml` to build a multi-arch image (`linux/amd64`, `linux/arm64`) and push it to the GitHub Container Registry.
 
 **Trigger:**  
 Go to **Actions → Publish Docker image to GHCR → Run workflow** in your repository.
