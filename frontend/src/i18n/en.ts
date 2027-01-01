@@ -59,6 +59,7 @@ export const en: Translations = {
     signing_in: 'Signing in…',
     login_failed: 'Invalid email or password.',
     network_error: 'Cannot reach the server. Please check your connection or whether the service is running.',
+    too_many_attempts: 'Too many failed logins. Please wait a few minutes and try again.',
     server_error: 'A server error occurred. Please try again or check the container logs.',
   },
   dashboard: {

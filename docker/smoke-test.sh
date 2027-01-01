@@ -1,6 +1,7 @@
 #!/bin/sh
 # Smoke test for the built image: nginx must start without a resolvable rspamd
-# host, and must proxy /rspamd-ui/ with the forwarding headers once it exists.
+# host, and must proxy /rspamd-ui/ with the forwarding headers once it exists,
+# but only for users logged in to the WebUI.
 # Usage: docker/smoke-test.sh <image>
 set -eu
 
@@ -10,7 +11,7 @@ trap 'docker rm -f "$id" "$id-rspamd" >/dev/null 2>&1 || true; docker network rm
 trap 'exit 1' INT TERM
 
 fail() { echo "FAIL: $1" >&2; docker logs "$id" >&2 || true; exit 1; }
-code() { docker exec "$id" curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@" || true; }
+code() { docker exec "$id" curl -s -b /tmp/cookies -o /dev/null -w '%{http_code}' --max-time 20 "$@" || true; }
 expect() {
   expected="$1"; shift
   actual="$(code "$@")"
@@ -30,6 +31,9 @@ done
 echo "ok: healthy with an unresolvable RSPAMD_WEB_HOST"
 expect 200 http://127.0.0.1/health
 expect 200 http://127.0.0.1/
+expect 401 http://127.0.0.1/rspamd-ui/
+expect 200 -c /tmp/cookies -H 'Content-Type: application/json' \
+  -d '{"email":"admin@example.com","password":"ChangeMe123!"}' http://127.0.0.1/api/auth/login
 expect 502 http://127.0.0.1/rspamd-ui/
 
 # Stand-in for rspamd with secure_ip: like rspamd, it skips the password only
@@ -52,6 +56,9 @@ until [ "$(code http://127.0.0.1/rspamd-ui/stat)" = 401 ]; do
 done
 echo "ok: 401 /rspamd-ui/stat without password"
 expect 200 -H 'Password: smoke' http://127.0.0.1/rspamd-ui/stat
+# Without a session not even the right rspamd password helps.
+docker exec "$id" rm /tmp/cookies
+expect 401 -H 'Password: smoke' http://127.0.0.1/rspamd-ui/stat
 
 docker stop -t 1 "$id" >/dev/null
 echo "smoke test passed"

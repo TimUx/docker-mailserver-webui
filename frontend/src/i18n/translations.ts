@@ -57,6 +57,7 @@ export type Translations = {
     signing_in: string;
     login_failed: string;
     network_error: string;
+    too_many_attempts: string;
     server_error: string;
   };
   dashboard: {

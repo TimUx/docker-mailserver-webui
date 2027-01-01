@@ -6,6 +6,12 @@
 - The published image is also available for `linux/arm64`.
 - Support for docker-mailserver v18: Rspamd and Valkey count as on by default, the email settings show the defaults and new variables of the running version and warn about variables it ignores.
 - CI runs the WebUI services against real docker-mailserver v16, v17 and v18 containers.
+- Login limit: 5 failed logins per account and address within 5 minutes.
+- Warning at startup if `SECRET_KEY` or `ADMIN_PASSWORD` is a published default.
+
+### Changed
+- `/rspamd-ui/` requires a WebUI session. Scripts that query Rspamd through this path must use the Rspamd controller directly.
+- If `SECRET_KEY` is empty or a published default, sessions are signed with a random key, so users have to log in again after a restart. Stored IMAPSync passwords are not affected.
 
 ### Fixed
 - The mail queue was always shown as empty.

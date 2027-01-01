@@ -19,7 +19,17 @@ server {
     proxy_set_header Host $host;
   }
 
+  # Answers 200 with a valid WebUI session, otherwise 401.
+  location = /internal/session {
+    internal;
+    proxy_pass http://127.0.0.1:8000/api/auth/me;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+  }
+
   location /rspamd-ui/ {
+    # Only for users logged in to the WebUI. Rspamd still asks for its own password.
+    auth_request /internal/session;
     # Use a runtime variable so nginx resolves the hostname at request time
     # instead of at startup. This prevents nginx from failing to start when
     # the rspamd container is not available. Because proxy_pass contains a
