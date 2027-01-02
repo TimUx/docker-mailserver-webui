@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2027-01-02
 
 ### Added
 - The published image is also available for `linux/arm64`.
@@ -21,6 +21,9 @@
 - With Rspamd inside docker-mailserver v16, a DKIM key was reported as created but not stored. It is now written to the config volume, and a key that cannot be stored is an error.
 - Redis inside docker-mailserver v16 could not be restarted.
 - The email settings showed Amavis as off by default for docker-mailserver before v18.
+
+### Dependencies
+- FastAPI 0.170.3.
 
 ## 1.0.1 - 2027-01-01
 
